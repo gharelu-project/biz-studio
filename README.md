@@ -1,5 +1,7 @@
 # Biz Studio
 
+**Current focus** · [WhatsApp prototype and walkthrough](mockups/whatsapp/README.md) · [Platform research](research/whatsapp.md). Google Business Profile is next. Earlier plans below describe the broader direction.
+
 Public product research and UI proposal · 29 December 2026 · No live integrations
 
 **Should we build it?** Prototype it with businesses that already have repeat customers and a reliable way to count purchases. Test whether an owner can prepare a public offer and reach the right returning customers in one sitting. The tools exist separately. The value of bringing them together still needs customer evidence.
