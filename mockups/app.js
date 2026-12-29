@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s);
 const themes=['Iris','Olive','Midnight','Ember'],fonts=['Manrope + DM Sans','Fraunces + DM Sans','Space Grotesk + Inter','Plus Jakarta Sans + Inter'];
 function select(n){
  document.body.dataset.theme=n;
+ document.body.classList.toggle('iris-preview',location.hash==='#iris');
  $('#picker').innerHTML=themes.map((name,i)=>'<button aria-pressed="'+(i===n)+'" onclick="location.hash='+i+'"><b style="background:'+['#7966fb','#479075','#39bfba','#ec6949'][i]+'"></b>'+name+'</button>').join('')+'<span>'+fonts[n]+'</span>';
 }
 onhashchange=()=>select([1,2,3].includes(+location.hash.slice(1))?+location.hash.slice(1):0);onhashchange();
@@ -29,13 +30,25 @@ function rows(id,list){
 rows('#campaigns',[['MessageCircle','Weekend brunch','WhatsApp · 416 recipients','Sent'],['MapPin','New winter menu','Google Business · Yesterday','Live'],['MessageCircle','Coffee club rewards','WhatsApp · 182 recipients','Sent']]);
 rows('#schedule',[['04','Monday coffee duo','Instagram · 9:00 am'],['06','Midweek special','WhatsApp · 11:30 am'],['08','Live music night','Google Business · 4:00 pm']]);
 document.querySelectorAll('i').forEach(i=>i.innerHTML=icons[i.textContent.trim()]);
-$('.mobile').onclick=()=>document.body.classList.toggle('open');
-const dialog=$('dialog');
+const drawer=$('#sidebar'),side=$('aside'),narrow=matchMedia('(max-width:940px)');
+function positionSidebar(){
+ drawer.close();
+ if(narrow.matches)drawer.append(side);
+ else $('.shell').prepend(side);
+}
+narrow.onchange=positionSidebar;
+positionSidebar();
+$('.mobile').onclick=()=>drawer.showModal();
+$('#dismissNav').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer)drawer.close()};
+const dialog=$('dialog:not(#sidebar)');
+details.Settings='June Café · Workspace settings. Manage team access, connected channels and business preferences here.';
+details.Profile='Anaya Mehta · Workspace owner at June Café. Personal details, sign-in and account preferences belong here.';
 $('#close').onclick=()=>dialog.close();
 document.onclick=e=>{
  const name=e.target.closest('[data-detail]')?.dataset.detail;
  if(!name)return;
- document.body.classList.remove('open');
+ if(drawer.open)drawer.close();
  if(name==='Overview'){window.scrollTo(0,0);return}
  $('#title').textContent=name;$('#detail').textContent=details[name];
  $('#options').innerHTML=(name==='New campaign'?['WhatsApp','Google Business','Instagram']:name==='Review audience'?['WhatsApp']:[]).map(s=>'<button class="primary" data-detail="'+s+'">'+s+'</button>').join('');

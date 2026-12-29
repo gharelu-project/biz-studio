@@ -32,3 +32,9 @@ Select any item in **This week** to see its artwork, caption and destination. Th
 [Desktop](sage.png) · [Mobile](sage-mobile.png) · [Mobile navigation](sage-drawer.png)
 
 Open study.html#sage locally or choose 08 Sage from the second study. This version pairs the pale green of the Fern preview (theme4.png) with Iris typography. Manrope sets headings and DM Sans sets body copy. Navigation stays in the left sidebar, which opens as a drawer on smaller screens. Compare designs returns to the earlier options.
+
+## Iris · Refined sidebar
+
+Open index.html#iris for the focused workspace. Settings is a standalone action and the personal account has its own avatar, divider and bordered button. On small screens both are inside the navigation drawer.
+
+[Desktop](iris.png) · [Mobile](iris-mobile.png) · [Navigation drawer](iris-sidebar.png)

@@ -17,3 +17,34 @@ header{gap:16px;border-bottom:1px solid var(--line);height:76px;padding:0 4%}hea
 @media(max-width:940px){.shell{display:block}aside{display:none}.mobile{display:flex}.open aside{display:flex;position:absolute;top:149px;z-index:4;width:235px;box-shadow:5px 15px 30px #0002}#picker span{display:none}header{height:65px}}
 @media(max-width:720px){#picker{gap:2px;padding:9px 0}#picker button{font-size:11px;gap:5px;padding:8px 6px}header{gap:10px}header strong{font-size:15px}.demo{display:none}section{margin:22px auto}.date{padding:6px;font-size:11px}.date svg:first-child{display:none}.heading{align-items:start;flex-wrap:wrap;gap:10px}h1{font-size:25px}#metrics{gap:6px;margin:16px 0}.metric{padding:13px 8px;font-size:11px;border-radius:10px;align-content:start}.metric strong{font-size:21px}.metric span{font-size:10px}.metric svg{display:none}.lower{grid-template-columns:1fr}.copy{width:100%;padding:22px 18px 0}.hero{display:block}.hero p{font-size:13px}.scene{position:static;width:85%;display:block;margin:-6px 0 0 auto}h2{font-size:23px}.primary{padding:10px 12px}.open aside{top:144px}}
 @media(max-width:720px){header strong{font-size:0}header strong:after{content:"Biz Studio";font-size:15px}}
+
+/* Iris workspace */
+.iris-preview #picker,.iris-preview #picker+a{display:none}
+.iris-preview .shell{min-height:100dvh}
+.iris-preview{--ink:#151931;--muted:#505771;--line:#d8ddeb;--bg:#f5f6fb;--a:#5042c9}
+.iris-preview .metric,.iris-preview article{box-shadow:0 2px 4px #17194206}
+.iris-preview .hero{border:1px solid #d9d6fc}
+.iris-preview .shop{background:var(--bg)}
+.iris-preview .active{box-shadow:inset 3px 0 var(--a)}
+.shell>aside{position:sticky;top:0;height:100dvh;overflow:auto}
+aside .foot{padding-top:22px}
+.foot>button{font-weight:600;color:var(--ink);min-height:46px}
+.account{border-top:1px solid var(--line);padding-top:16px;margin-top:13px}
+aside .person{background:var(--bg);border:1px solid var(--line);padding:12px 10px;gap:10px;text-align:left;color:var(--ink);margin:0}
+.person b{background:var(--a);color:var(--on);font-weight:700;font-size:13px}
+.person i{margin-left:auto;color:var(--muted)}
+.person small{font-size:12px;font-weight:500}
+aside .person:hover,aside .person:focus-visible{border-color:var(--a);background:var(--wash)}
+#sidebar{inset:0 auto 0 0;margin:0;border:none;padding:0;border-radius:0;width:min(300px,92vw);max-height:100dvh;height:100dvh}
+#sidebar aside{display:flex;min-height:100%;padding:22px 16px;overflow:auto}
+#dismissNav{position:absolute;right:8px;top:17px;padding:10px}
+#sidebar .shop{margin-top:18px}
+#sidebar label{margin-top:18px}
+#sidebar .foot{padding-top:12px}
+@media(max-height:850px){
+ aside .shop{margin-top:16px}
+ aside label{margin:18px 13px 8px}
+ aside button{padding-block:10px}
+ aside .foot{padding-top:12px}
+}
+.explore{display:block}
