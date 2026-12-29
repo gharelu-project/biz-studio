@@ -25,7 +25,7 @@ These are proposed usability gates, not research results. If totals are unreliab
         └── UI backend
             ├── Workspace membership and permissions
             ├── Customer summaries, audiences and permissions to contact
-            ├── WhatsApp campaign service
+            ├── Shared WhatsApp service for Studio and the standalone API product
             ├── Google Business Profile service
             └── Future Facebook and Instagram publishing services
 

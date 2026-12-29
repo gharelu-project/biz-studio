@@ -4,12 +4,13 @@ Public product research and UI proposal · 29 December 2026 · No live integrati
 
 **Should we build it?** Prototype it with businesses that already have repeat customers and a reliable way to count purchases. Test whether an owner can prepare a public offer and reach the right returning customers in one sitting. The tools exist separately. The value of bringing them together still needs customer evidence.
 
-| Read | Decision |
-| --- | --- |
+| Read                                        | Decision                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [Product access](PRODUCTS.md) | Standalone WhatsApp API and Biz Studio share one business connection |
 | [Research and sources](research/findings.md) | Where existing products overlap, what the platforms permit and what needs validation |
-| [Screen plan](UI.md) | What an owner sees, from sign-in to follow-up |
-| [Customer summaries](research/customers.md) | What to keep, how to classify customers and what the numbers cannot prove |
-| [Pilot and service boundaries](PLAN.md) | How to test the idea before connecting accounts |
+| [Screen plan](UI.md)                         | What an owner sees, from sign-in to follow-up                                        |
+| [Customer summaries](research/customers.md)  | What to keep, how to classify customers and what the numbers cannot prove            |
+| [Pilot and service boundaries](PLAN.md)      | How to test the idea before connecting accounts                                      |
 
 ## First scenario
 

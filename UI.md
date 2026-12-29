@@ -4,7 +4,7 @@ Design question for each screen — can the owner tell which business, who will 
 
 ## Navigation
 
-Keep five primary destinations. Place business switching, team permissions and channel connections in the account area. Use the existing EaseYourBiz type direction with Manrope headings, DM Sans body text and IBM Plex Mono for counts and identifiers. Keep one action colour and label every status in words.
+Show the five destinations below for full Studio access. For [WhatsApp-only access](PRODUCTS.md), open the existing sender and hide unrelated tools. Place business switching, team permissions and channel connections in the account area. Use the existing EaseYourBiz type direction with Manrope headings, DM Sans body text and IBM Plex Mono for counts and identifiers. Keep one action colour and label every status in words.
 
 | Screen | First thing visible | Primary action |
 | --- | --- | --- |
