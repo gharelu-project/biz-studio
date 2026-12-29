@@ -12,3 +12,17 @@ Open [index.html](index.html) from a local checkout. Switch themes in the top ba
 | Ember | Plus Jakarta Sans and Inter | Terracotta on warm white | [Desktop](theme3.png) · [Mobile](mobile3.png) |
 
 The layout and sample business stay fixed for comparison. No theme has been selected. Local fonts are distributed with their licences in fonts/. Icons are from Lucide. The EaseYourBiz mark represents the existing brand.
+
+[Try the second study · Fern, Fjord and Clay](study.html)
+
+## Second study · A week at June Café
+
+Select any item in **This week** to see its artwork, caption and destination. The three alternatives use the same fictional posts and customer counts. Choose a theme at the top or use the link back to the original four.
+
+| Style | Typography and colour | Preview |
+| --- | --- | --- |
+| 05 Fern | Fraunces headings, DM Sans, soft green paper and indigo controls | [Desktop](theme4.png) · [Phone](mobile4.png) |
+| 06 Fjord | Manrope and DM Sans, blue-grey navigation and teal controls | [Desktop](theme5.png) · [Phone](mobile5.png) |
+| 07 Clay | Plus Jakarta Sans and DM Sans, cool neutrals with a terracotta accent | [Desktop](theme6.png) · [Phone](mobile6.png) |
+
+![Three dashboard directions](second-study.jpg)
