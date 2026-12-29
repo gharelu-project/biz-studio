@@ -61,3 +61,16 @@ Proposed first question — Which number would you like to use?
 - **Set up a new WhatsApp number.** Register a number the business controls. Select eligible existing business assets or create them during signup where supported. A new number does not necessarily mean a new WABA.
 
 These are Studio entry choices. The [provider-specific flow](https://docs.360dialog.com/docs/hub/embedded-signup) varies by registration and eligibility. Never assume a customer needs to transfer a developer app or disconnect a current provider first.
+
+## Organisation scope and testing without a dedicated sender
+
+**Decision.** Use the internal organisation ID as the tenant boundary for both Studio and standalone WhatsApp access. Authorise membership and role on the server. Scope contacts, groups, permissions, campaigns and account associations to that organisation. Within it, map each Meta portfolio, WABA and phone-number ID explicitly. Share templates only within the correct WABA. Route callbacks using verified asset associations, never a browser-provided organisation ID alone.
+
+**Proposed test order**
+
+1. Use two synthetic organisations in the offline mock. Try the same fictional number in both, change a membership in one and confirm that the other is unchanged. Real tenant isolation must be tested separately on the backend.
+2. In the provider app, check WhatsApp API Setup for a Meta-issued test sender. Add and verify a consenting WhatsApp recipient, then send the sample template shown in the dashboard. No dedicated business SIM is needed for this step. Without any recipient, simulate events only.
+3. For Embedded Signup, check WhatsApp Quickstart and Partner Tools for sandbox availability. Use an app-role tester and a test organisation. Verify cancellation, asset mapping, reconnect and duplicated callbacks. A successful test message alone does not test onboarding. See the [development-mode guide](https://omni.z-api.io/academy/articles/whatsapp-embedded-signup-development-mode-testing/) and [Meta Embedded Signup collection](https://www.postman.com/meta/whatsapp-business-platform/documentation/du6gzjv/embedded-signup).
+4. Keep credentials and asset mappings separate by environment. Allow only verified test recipients. Replay synthetic status events to test deduplication. Confirm real phone ownership, migration or coexistence and external business access in a later authorised pilot.
+
+No sandbox has been provisioned. Dashboard options depend on provider access. Never commit tokens or customer numbers.
