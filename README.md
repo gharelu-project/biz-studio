@@ -19,4 +19,4 @@ The Google offer is public. A loyalty reward meant only for regulars stays priva
 
 ## Scope
 
-The requested direction is one business login, customer lookup by phone or email, summary-only purchase statistics, WhatsApp campaigns and Google Business Profile management. Other social channels and SMS can follow. The proposed first design covers UI with fictional data only. This repository contains planning documents. It has no application, credentials, customer data or deployment pipeline.
+The requested direction is one business login, customer lookup by phone or email, summary-only purchase statistics, WhatsApp campaigns and Google Business Profile management. WhatsApp is the only direct messaging channel. Bulk SMS is out of scope. Facebook and Instagram are planned for public posts. The proposed first design covers UI with fictional data only. This repository contains planning documents. It has no application, credentials, customer data or deployment pipeline.

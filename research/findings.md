@@ -30,7 +30,7 @@ Show the sender, template language, mapped variables, missing values, exclusions
 
 ### Expansion
 
-[TRAI’s sender guidance](https://www.trai.gov.in/advice-to-senders) addresses Indian bulk SMS registration, headers and templates. Treat SMS as its own onboarding flow. Never silently fall back to SMS. Add Instagram or Facebook only after validating account eligibility, scopes, media rules and review requirements for each. Verify applicable privacy obligations before any real-data pilot.
+If WhatsApp delivery fails, show the reason and available next steps in the campaign. Do not switch channels. Add Instagram or Facebook only after validating account eligibility, scopes, media rules and review requirements for each. Verify applicable privacy obligations before any real-data pilot.
 
 ## Decision
 

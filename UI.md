@@ -28,4 +28,4 @@ On mobile, show the business name above every confirmation, a bottom navigation 
 
 ## Priorities
 
-Prototype lookup, audience exclusions, two separate previews and partial failure first. Postpone full profile editing, review replies, multi-location bulk actions, social calendars, SMS, AI suggestions, automated win-back journeys and points balances until the core flow is understood.
+Prototype lookup, audience exclusions, two separate previews and partial failure first. Postpone full profile editing, review replies, multi-location bulk actions, social calendars, AI suggestions, automated win-back journeys and points balances until the core flow is understood.

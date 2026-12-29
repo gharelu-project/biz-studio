@@ -27,7 +27,7 @@ These are proposed usability gates, not research results. If totals are unreliab
             ├── Customer summaries, audiences and permissions to contact
             ├── WhatsApp campaign service
             ├── Google Business Profile service
-            └── Future SMS and social services
+            └── Future Facebook and Instagram publishing services
 
 One UI backend can assemble a dashboard even when one provider is unavailable. Enforce business membership and action permissions on each request. Keep provider credentials server-side. Only the messaging service needs eligible recipient details. The Google service receives public content and the authorised location. Keep bulk work asynchronous and return a separate operation ID per channel. Recheck suppression before dispatch, deduplicate retries and reconcile outcomes before repeating uncertain requests.
 
