@@ -50,3 +50,14 @@ In production normalise numbers with country codes. Deduplicate within the busin
 - Do they understand that groups are private lists and can explain why 18 memberships produce 12 messages?
 - Can they recover from a rejected template and a pending sender without contacting support?
 - Ask whether a CSV preview, a scheduled send or another language would save the most time. Add only the most useful next step.
+
+## Tech Provider ownership and proposed entry choices
+
+Biz Studio plans to operate as a Tech Provider. The provider owns and configures the Meta developer app for Embedded Signup. A customer authorises access to business assets and does not have to build a developer app. [Meta Tech Provider verification](https://developers.facebook.com/docs/development/release/tech-providers/) and app permission review are separate. [Twilio’s onboarding example](https://www.twilio.com/docs/whatsapp/isv/tech-provider-program/integration-guide) illustrates the split in responsibilities. No intermediary provider has been selected.
+
+Proposed first question — Which number would you like to use?
+
+- **Use my existing WhatsApp number.** Ask whether the number runs in the WhatsApp Business phone app or on the Business Platform. Check coexistence eligibility for the former and supported sharing, provider changes or migration for the latter. Reuse an existing Studio connection when available.
+- **Set up a new WhatsApp number.** Register a number the business controls. Select eligible existing business assets or create them during signup where supported. A new number does not necessarily mean a new WABA.
+
+These are Studio entry choices. The [provider-specific flow](https://docs.360dialog.com/docs/hub/embedded-signup) varies by registration and eligibility. Never assume a customer needs to transfer a developer app or disconnect a current provider first.
