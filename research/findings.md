@@ -35,3 +35,21 @@ Show the sender, template language, mapped variables, missing values, exclusions
 ## Decision
 
 Test a salon or similar repeat-service business first. Compare with a retailer whose purchase intervals vary. If owners cannot supply reliable counts, keep manual lookup and public publishing useful independently. If few have evidence of messaging permission, prioritise permission capture before campaign volume.
+
+## Facebook and Instagram automation
+
+**Proposed extension.** One approved image can become two independent scheduled posts. Start with single-image feed posts. No accounts have been connected and no publishing is enabled.
+
+| Destination | Eligibility and approach |
+| --- | --- |
+| Facebook | Connect a Page through someone with publishing access. Publish the image and caption using [Meta’s Page Photos API](https://developers.facebook.com/docs/graph-api/reference/page/photos/). Exclude personal profiles. |
+| Instagram | Connect a Business or Creator account. [Instagram Login](https://developers.facebook.com/docs/instagram/platform/instagram-api/changelog/) allows connection without a linked Facebook Page. Follow [Meta’s publishing flow](https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api) for media creation and publication. |
+
+### Pilot flow
+
+A bakery uploads a cake photo and enters a weekend offer. Biz Studio prepares two editable captions and previews. Show the exact Page, Instagram handle, image crop, offer expiry and local time. The owner approves both for Friday at 5 pm. Allow editing or cancellation before dispatch. Changes to content or destination require fresh approval.
+
+- **Automate first** — prepare drafts from approved offers, send review reminders and publish approved posts at the chosen time. Keep private customer fields and WhatsApp-only rewards out of public content.
+- **Later** — generate a weekly draft from current products and brand assets. Skip expired offers. Do not automatically repeat old promotions.
+- **Service design** — keep the schedule in Biz Studio. At dispatch, recheck authorisation and media eligibility per destination. Track queued, published, needs attention and unconfirmed separately. If Instagram fails after Facebook succeeds, retry Instagram alone after checking its status.
+- **Launch gate** — confirm required Meta permissions, app review and access level for external businesses. Test disconnection and expired authorisation. Provide a download-and-copy fallback while access is pending.
