@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EaseYourBiz Studio · Theme study</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="picker" aria-label="Design variants"></div>
+<div class="shell">
+<aside><div class="logo"><img src="mark.svg" alt="">EaseYourBiz <b>Studio</b></div>
+<div class="shop"><i> Coffee </i><div><strong>June Café</strong><small>Indiranagar, Bengaluru</small></div></div>
+<label>Workspace</label><nav id="nav"></nav>
+<label>Channels</label><nav id="channels"></nav>
+<div class="foot"><button data-detail="Settings"><i>Settings</i>Settings</button><div class="person"><b>AM</b><div><strong>Anaya Mehta</strong><small>Owner</small></div></div></div>
+</aside>
+<main>
+<header><button class="mobile" aria-label="Toggle menu"><i>Menu</i></button><strong>Overview</strong><span class="demo">Sample data</span><button class="bell" aria-label="Notifications" data-detail="Notifications"><i>Bell</i></button><button class="primary" data-detail="New campaign"><i>Plus</i>New campaign</button></header>
+<section>
+<div class="heading"><div><h1>Good morning, Anaya</h1><p>Here’s how June Café is doing this week.</p></div><button class="date" data-detail="Reporting period"><i>CalendarDays</i>Last 7 days<i>ChevronDown</i></button></div>
+<div id="metrics"></div>
+<div class="hero"><div class="copy"><em><i>Sparkles</i>Customer retention</em><h2>Bring 84 regulars back</h2><p>These customers haven’t visited in 30 days and opted in to WhatsApp offers.</p><button class="primary" data-detail="Review audience">Review audience<i>ArrowRight</i></button></div>
+<svg class="scene" aria-hidden="true" viewBox="0 0 470 230">
+<defs>
+<g id="tree"><path d="M-28 0Q-48-47-12-81Q18-117 30-50Q50 13-28 0" fill="var(--leaf)"/><path d="M0 22V-62M0-16L-15-42M0-29L14-48" fill="none" stroke="var(--deep)" stroke-width="3"/></g>
+<g id="pot"><path d="M0 0Q-38-18-26-33Q-9-29 0 0Q-22-58-4-60Q7-57 2-13Q11-50 24-42Q32-32 0 0" fill="var(--leaf)"/><path d="M-17-6H17L12 20H-11Z" fill="#ed8960"/><path d="M-17 0H17" stroke="#ae5141" stroke-width="3"/></g>
+</defs>
+<circle cx="334" cy="108" r="97" fill="var(--haze)"/><circle cx="365" cy="58" r="33" fill="#ffbd68"/>
+<path d="M50 87h80q-13-13-25-8q-19-38-38-1q-10-1-17 9M365 99h90q-12-16-24-11q-14-33-36-1q-20-2-30 12" fill="#fff" opacity=".8"/>
+<path d="M10 209V144H56V118H102V190H365V134H410V114H446V158H480V209" fill="var(--haze)"/>
+<path d="M18 210H470" stroke="var(--deep)" stroke-width="2" opacity=".45"/>
+<use href="#tree" transform="translate(88 191) scale(.85)"/><use href="#tree" transform="translate(399 184) scale(1.18)"/>
+<path d="M134 209V53H316L353 80V209" fill="#fff0d8"/><path d="M316 53L353 80V209H316" fill="var(--leaf)"/>
+<path d="M124 43H321L360 72V81L314 55H124" fill="var(--deep)"/>
+<path d="M148 100H241V181H148ZM253 100H303V208H253Z" fill="var(--deep)"/>
+<path d="M156 119H233V170H156ZM260 119H296V182H260Z" fill="#96c6ce"/>
+<path d="M155 156L188 123H203L158 168M177 169L223 123H231L185 169M262 152L292 122V134L262 164" fill="#d7eff0"/>
+<path d="M195 119V172M254 187H298" stroke="var(--deep)" stroke-width="5"/>
+<text x="225" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="bold" fill="var(--deep)">June Café</text>
+<g id="awning"></g>
+<path d="M119 210H366" stroke="var(--deep)" stroke-width="5"/>
+<use href="#pot" x="141" y="188"/><use href="#pot" x="330" y="188"/>
+<path d="M216 210L225 168H250L257 210M219 199H248L250 168" fill="var(--deep)" stroke="#d4884e" stroke-width="4"/>
+<path d="M229 180h13m-15 6h11" stroke="#fff" stroke-width="2"/>
+<path d="M76 48q7-4 13 4q4-10 12-9M115 23q8-3 12 5q3-7 9-8" stroke="var(--deep)" stroke-width="2" fill="none"/>
+</svg></div>
+<div class="lower"><article><div class="row"><h3>Recent campaigns</h3><button class="link" data-detail="Campaigns">View all<i>ArrowRight</i></button></div><div id="campaigns"></div></article>
+<article><div class="row"><h3>Coming up</h3><i>CalendarDays</i></div><div id="schedule"></div></article></div>
+</section></main></div>
+<dialog><button id="close" aria-label="Close"><i>X</i></button><em>Studio preview</em><h2 id="title"></h2><p id="detail"></p><div id="options"></div></dialog>
+<script src="icons.js"></script><script src="app.js"></script></body></html>
