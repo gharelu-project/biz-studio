@@ -1,9 +1,9 @@
 # Studio sign-in · Local integration
 
-[Desktop](desktop.png) · [Phone](phone.png)
+Run `make install` once, then `make run` from the Biz Studio repository and visit http://localhost:19106/. Requires locally running Gharelu UMS with the Studio client and callback registered as documented in UMS. Use fictional accounts on a test instance.
 
-Serve the mockups directory with `python3 -m http.server 19106 --bind 127.0.0.1` and visit http://localhost:19106/login/. Requires locally running Gharelu UMS with the Studio client and callback registered as documented in UMS. Use fictional accounts on a test instance.
+Studio opens a single Iris sign-in screen hosted by UMS. Enter a username or email and password, continue with Google, or select Create an account. An active UMS session may skip the form. UMS owns credential collection. This preview checks callback state and exchanges the one-time code with PKCE. It keeps the short-lived token in this tab and opens the Studio workspace. Studio calls Sandesh directly for the user’s authorised workspaces and read-only lists. Sandesh verifies the token and its own access rules. Signing out locally requests fresh login next time and leaves the shared Gharelu session alone.
 
-The Iris entry page redirects to the hosted UMS flow for Google, email or registration. UMS owns credential collection. This preview checks callback state and exchanges the one-time code with PKCE. It discards the token because no protected API is connected. Signing out locally requests fresh login next time and leaves the shared Gharelu session alone.
+Studio sign-in and Sandesh access are separate. UMS includes Sandesh access in the Studio token only when the user holds it, and Sandesh enforces workspace membership.
 
-The WhatsApp demo remains accessible without sign-in. A successful login does not grant access to a real business. Confirm API audience and organisation membership before connecting downstream services.
+Studio opens UMS sign-in first, with a link to the sample demo that requires no sign-in. Signing in opens the workspace directly.

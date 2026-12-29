@@ -1,4 +1,4 @@
-// Local integration only. The fictional WhatsApp demo never receives credentials.
+// Local Studio sign-in through UMS.
 const issuer = 'http://localhost:19101',
   client = 'biz-studio',
   callback = 'http://localhost:19106/login/';
@@ -10,15 +10,14 @@ const encode = (bytes) =>
     .replace(/=+$/, '');
 const nonce = () => encode(crypto.getRandomValues(new Uint8Array(32)));
 const key = 'biz-studio.flow';
-function busy(flag) {
-  document.querySelectorAll('[data-mode]').forEach((b) => (b.disabled = flag));
-}
+const accountKey = 'biz-studio.account';
 function fail(message) {
-  busy(false);
+  $('#entry').hidden = false;
+  $('#title').textContent = 'Sign-in paused';
+  $('#lead').textContent = '';
   $('#error').textContent = message;
 }
-async function start(mode) {
-  busy(true);
+async function start() {
   const verifier = nonce(),
     state = nonce();
   const challenge = encode(
@@ -28,19 +27,17 @@ async function start(mode) {
     client_id: client,
     redirect_uri: callback,
     response_type: 'code',
-    mode,
     state,
     code_challenge: challenge,
     code_challenge_method: 'S256',
   });
   if (sessionStorage.getItem('biz-studio.signedOut')) query.set('prompt', 'login');
   sessionStorage.setItem(key, JSON.stringify({ verifier, state }));
-  location.assign(issuer + '/authorize?' + query);
+  location.replace(issuer + '/authorize?' + query);
 }
 async function complete() {
   const params = new URLSearchParams(location.search);
   history.replaceState(null, '', callback);
-  busy(true);
   const stored = sessionStorage.getItem(key);
   sessionStorage.removeItem(key);
   const flow = JSON.parse(stored || 'null');
@@ -60,34 +57,28 @@ async function complete() {
     }),
   });
   if (!res.ok) throw Error();
-  const { access_token, expires_in } = await res.json();
-  if (!access_token || !(expires_in > 0)) throw Error();
-  // No protected API is connected yet. Discard the token after testing the exchange.
+  const { access_token, expires_in, user } = await res.json();
+  if (!access_token || !(expires_in > 0) || !user?.id) throw Error();
+  sessionStorage.setItem(accountKey, JSON.stringify({ user, accessToken: access_token, expiresAt: Date.now() + expires_in * 1000, version: 2 }));
   sessionStorage.removeItem('biz-studio.signedOut');
-  $('#entry').hidden = true;
-  $('#signed').hidden = false;
-  $('#title').textContent = 'Sign-in confirmed';
-  $('#lead').textContent =
-    'Gharelu verified your account. Studio currently opens a sample business with fictional data.';
-  $('#exit').onclick = () => {
-    sessionStorage.setItem('biz-studio.signedOut', '1');
-    location.replace(callback);
-  };
+  showAccount(user, access_token);
 }
+function showAccount() {
+  location.replace('/app/');
+}
+
 if (location.origin + location.pathname !== callback) {
-  busy(true);
-  $('#error').textContent =
-    'For local sign-in, open ' +
-    callback +
-    ' with Studio and UMS running. You can still explore the demo.';
+  $('#title').textContent = 'Local preview';
+  $('#lead').textContent = 'Open ' + callback + ' with Studio and UMS running to sign in.';
 } else {
-  document
-    .querySelectorAll('[data-mode]')
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          start(b.dataset.mode).catch(() => fail('Allow session storage and try again.'))),
-    );
+  const connect = () => start().catch(() => fail('Allow session storage and try again.'));
+  $('#retry').onclick = connect;
   if (location.search)
-    complete().catch(() => fail('Could not complete sign-in. Try again or open the demo.'));
+    complete().catch(() => fail('Could not complete sign-in. Please try again.'));
+  else {
+    let account;
+    try { account = JSON.parse(sessionStorage.getItem(accountKey) || 'null'); } catch { account = null; }
+    if (account?.version === 2 && account?.user?.id && account.accessToken && account.expiresAt > Date.now()) showAccount(account.user, account.accessToken);
+    else { sessionStorage.removeItem(accountKey); connect(); }
+  }
 }

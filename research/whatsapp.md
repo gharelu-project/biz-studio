@@ -74,3 +74,15 @@ These are Studio entry choices. The [provider-specific flow](https://docs.360dia
 4. Keep credentials and asset mappings separate by environment. Allow only verified test recipients. Replay synthetic status events to test deduplication. Confirm real phone ownership, migration or coexistence and external business access in a later authorised pilot.
 
 No sandbox has been provisioned. Dashboard options depend on provider access. Never commit tokens or customer numbers.
+
+## Meta developer app setup for local testing
+
+Requested direction: create an EaseYourBiz Studio provider app for development first. UMS remains the sign-in service, Sandesh owns WhatsApp integration, and Studio is the interface. No Meta app has been created or verified in this session because the browser access host was unavailable.
+
+1. Sign in at Meta for Developers and open My Apps → Create App. Choose the WhatsApp customer-connection use case, or the Business app type if that is what the dashboard presents. Use the provider's actual Meta business portfolio if prompted. App setup and any terms or verification steps must be completed in the account.
+2. Open the WhatsApp Quickstart or API Setup and follow its test setup. Meta's test sender can be used without registering a dedicated business sender number. An actual test message still needs a verified recipient with WhatsApp. Without one, use simulated responses and inspect the API setup only.
+3. For app settings, the intended public privacy and data-deletion pages are https://easeyourbiz.in/privacy-policy and https://easeyourbiz.in/data-deletion. Both returned HTTP 200 on 30 December 2026. Reachability alone does not establish that their contents describe the eventual WhatsApp integration or satisfy Meta's requirements.
+4. Keep any access token, app secret and webhook verify token in a private secret store or ignored local environment, never in this public repository or chat. App ID, test sender ID and test WABA ID can be recorded separately once verified.
+5. Test Embedded Signup as a separate step from sending a test message. Follow the dashboard's current sandbox and tester instructions. Tech Provider access verification and App Review are separate processes. Udyam registration and public policies are supporting materials, not proof that Meta verification or review will succeed. Public customer onboarding needs Meta's required access and review.
+
+Sources: [Meta Tech Provider guidance](https://developers.facebook.com/docs/development/release/tech-providers/), [Meta Embedded Signup collection](https://www.postman.com/meta/whatsapp-business-platform/documentation/du6gzjv/embedded-signup), [Meta App Review](https://developers.facebook.com/docs/resp-plat-initiatives/app-review/introduction/).

@@ -2,7 +2,7 @@
 
 ## Agreed direction
 
-Customers sign in through UMS and work in Biz Studio. WhatsApp is the first module. Google Business Profile, advertising and other tools can join the same application. Sandesh powers WhatsApp through its API. Its existing interface is a design reference.
+Customers sign in through UMS and work in Biz Studio. WhatsApp is the first module. Google Business Profile, advertising and other tools can join the same application. Sandesh powers all WhatsApp capabilities through its API and owns workspace management and configuration. Studio provides the interface for those capabilities.
 
 ## Proposed experience
 

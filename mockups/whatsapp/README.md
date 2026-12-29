@@ -2,9 +2,7 @@
 
 Open [index.html](index.html) from a local checkout in a browser. Keep the parent mockups folder for fonts, icons and the logo. No build, backend, credentials or real numbers are needed. Use fictional data. Reload to reset.
 
-[Desktop](overview.png) · [Mobile](mobile.png) · [Connect](signup.png) · [Template editor](template.png) · [Campaign review setup](campaign.png) · [Research](../../research/whatsapp.md)
-
-![WhatsApp campaign workspace](overview.png)
+[Research](../../research/whatsapp.md)
 
 ## Try it
 
