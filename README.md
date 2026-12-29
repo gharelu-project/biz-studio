@@ -24,4 +24,4 @@ The requested direction is one business login, customer lookup by phone or email
 
 ## UI theme study
 
-[Compare seven desktop and mobile mockups](mockups/README.md). All data is fictional.
+[Compare eight desktop and mobile mockups](mockups/README.md). All data is fictional.

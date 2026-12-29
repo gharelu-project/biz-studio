@@ -1,11 +1,23 @@
 const $=s=>document.querySelector(s);
-const variants=['Fraunces + DM Sans','Manrope + DM Sans','Plus Jakarta Sans + DM Sans'];
+const variants=['Fraunces + DM Sans','Manrope + DM Sans','Plus Jakarta Sans + DM Sans','Manrope + DM Sans'];
 const controls=[...document.querySelectorAll('.switch button')];
-controls.forEach((b,n)=>b.onclick=()=>location.hash=['fern','fjord','clay'][n]);
+controls.forEach((b,n)=>b.onclick=()=>location.hash=['fern','fjord','clay','sage'][n]);
+const mast=$('.mast'), drawer=$('#drawer'), narrow=matchMedia('(max-width: 960px)');
+function moveNav(){
+ drawer.close();
+ if(narrow.matches && document.body.dataset.look==='3')drawer.append(mast);
+ else $('.workspace').prepend(mast);
+}
+narrow.onchange=moveNav;
+$('#menu').onclick=()=>drawer.showModal();
+$('#dismiss').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer)drawer.close()};
+mast.addEventListener('click',e=>{if(e.target.closest('button'))drawer.close()},true);
 function apply(){
- const n=Math.max(0,['#fern','#fjord','#clay'].indexOf(location.hash));
+ const n=Math.max(0,['#fern','#fjord','#clay','#sage'].indexOf(location.hash));
  controls.forEach((b,j)=>b.setAttribute('aria-pressed',j===n));
  document.body.dataset.look=n;
+ moveNav();
  $('.switch small').textContent=variants[n];
 }
 onhashchange=apply;apply();
@@ -44,7 +56,7 @@ $('#list').onclick=e=>{
  else document.querySelectorAll('.entry')[selected].focus({preventScroll:true});
 };
 const info={Customers:'1,248 customers, including 462 repeat buyers. Only customers who opted in to offers are eligible for marketing messages.',Regulars:'462 customers have visited at least twice. Of these, 84 have opted in to offers and have not returned in 30 days.',Reports:'3,086 WhatsApp messages sent in the last seven days. This counts messages, including multiple messages to one customer.',Campaigns:'One draft and two scheduled campaigns. Choose an item in This week to preview it.',Calendar:'4 Jan · Coffee duo at 9 am. 6 Jan · Midweek special at 11:30 am. 8 Jan · Live music night at 4 pm.',Account:'Anaya Mehta · Owner of June Café, Indiranagar. This workspace contains fictional data.', 'Review audience':'84 customers with five or more visits have not visited in 30 days. All have opted in. Check permission again before sending.', 'New campaign':'Choose a sample to preview. This demo never publishes or sends anything.'};
-const dialog=$('dialog');
+const dialog=$('#preview');
 function openInfo(name,text){
  $('#title').textContent=name;$('#description').textContent=text;
  $('#options').innerHTML=name==='New campaign'?posts.map((p,i)=>'<button data-preview="'+i+'">'+p[3]+icons.ArrowRight+'</button>').join(''):'';
@@ -55,3 +67,8 @@ $('#options').onclick=e=>{const b=e.target.closest('button');if(b){dialog.close(
 $('#close').onclick=()=>dialog.close();
 $('#review').onclick=()=>{const p=posts[selected];openInfo(p[2],p[3]+' · '+p[1]+' '+p[0]+' January at '+p[4]+' IST. '+(selected===1?'Private · opted-in recipients only. ':'Public · June Café. ')+p[6])};
 $('nav button').onclick=()=>{show(0);scrollTo(0,0)};
+
+const symbols=['LayoutDashboard','Users','Megaphone','CalendarDays','ChartNoAxesCombined'];
+document.querySelectorAll('nav button').forEach((btn,i)=>btn.insertAdjacentHTML('afterbegin',icons[symbols[i]]));
+$('.avatar').insertAdjacentHTML('beforeend','<span>Anaya Mehta<small>Owner</small></span>');
+mast.insertAdjacentHTML('beforeend','<a class="backStudy" href="#fern">Compare designs</a>');

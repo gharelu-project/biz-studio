@@ -26,3 +26,9 @@ Select any item in **This week** to see its artwork, caption and destination. Th
 | 07 Clay | Plus Jakarta Sans and DM Sans, cool neutrals with a terracotta accent | [Desktop](theme6.png) · [Phone](mobile6.png) |
 
 ![Three dashboard directions](second-study.jpg)
+
+## 08 Sage · Sidebar study
+
+[Desktop](sage.png) · [Mobile](sage-mobile.png) · [Mobile navigation](sage-drawer.png)
+
+Open study.html#sage locally or choose 08 Sage from the second study. This version pairs the pale green of the Fern preview (theme4.png) with Iris typography. Manrope sets headings and DM Sans sets body copy. Navigation stays in the left sidebar, which opens as a drawer on smaller screens. Compare designs returns to the earlier options.
