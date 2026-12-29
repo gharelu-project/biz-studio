@@ -8,7 +8,7 @@ Public product research and UI proposal · 29 December 2026 · No live integrati
 
 | Read                                        | Decision                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [Product access](PRODUCTS.md) | Standalone WhatsApp API and Biz Studio share one business connection |
+| [Product access](PRODUCTS.md) | One Studio interface across services, with UMS sign-in |
 | [Research and sources](research/findings.md) | Where existing products overlap, what the platforms permit and what needs validation |
 | [Screen plan](UI.md)                         | What an owner sees, from sign-in to follow-up                                        |
 | [Customer summaries](research/customers.md)  | What to keep, how to classify customers and what the numbers cannot prove            |

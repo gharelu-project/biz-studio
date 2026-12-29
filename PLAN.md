@@ -19,19 +19,23 @@ Build a separate prototype with mock responses. No actual login, file upload, me
 
 These are proposed usability gates, not research results. If totals are unreliable, test a simpler contacts and offers product. If owners prefer their existing tools, stop before funding integrations. Validate willingness to pay with a concrete pilot commitment.
 
-## WhatsApp architecture proposal
+## Architecture · one frontend, multiple services
 
-Biz Studio stays UI-only. Reuse Gharelu’s existing Sandesh API for WhatsApp. Relay is deferred unless several services eventually need a shared API.
+**Agreed direction.** Biz Studio is the single user-facing web application. Build, deploy and scale it independently of the backend services. UMS handles authentication and sign-in sessions. Each module renders inside Studio and uses its corresponding service API.
 
-    Biz Studio UI ──────┐
-                       ├── Sandesh API ── messaging provider
-    Sandesh UI ────────┘
+    Biz Studio UI
+    ├── Sign-in and session ───────── UMS
+    ├── WhatsApp screens ──────────── Sandesh API
+    ├── Google Business Profile ───── Profile service API (future)
+    └── Advertising ───────────────── Ads service API (future)
 
-- Resolve the selected organisation to an authorised Sandesh workspace. Confirm the mapping before connecting real organisations. Keep server-side membership, role and sender ownership checks.
-- Start with a single frontend API client for contacts and groups. Test two organisations and verify that changes appear in both interfaces for the same workspace only. Then connect templates, campaigns and results. Keep the inbox out of the first UI.
-- Use fictional browser data for a sign-in-free demo. For API testing, use an isolated local Sandesh instance with a development identity and simulated delivery. Keep shared environments authenticated through UMS.
-- Meta Embedded Signup, WABA-specific template approvals and real Cloud API delivery need separate integration work in the messaging service. Never place provider secrets in the UI.
-- Revisit the backend boundary when adding Google Business Profile. Its service should receive public content and authorised locations only.
+**Proposed implementation.** Share navigation, organisation selection, session handling and the Iris design across modules. Give each module its own frontend API client. Keep business data, provider credentials, webhooks and background jobs in the responsible backend. No Studio backend or new gateway is required for the first module.
+
+- Use the existing Sandesh screens as a workflow reference. Implement the WhatsApp experience inside Studio. An owner can manage contacts, groups, templates, campaigns and accounts without opening another app.
+- Map the selected organisation to an authorised Sandesh workspace. Validate the mapping before connecting real organisations. UMS supplies identity and access information. Each service enforces permissions on its own resources.
+- Start with fictional browser data for a sign-in-free demo. Test the Sandesh API with an isolated development identity and simulated delivery. Keep UMS authentication in shared environments.
+- Verify switching organisations clears the previous organisation’s data and rejects stale responses. Test that an unauthorised workspace request fails at the API.
+- Meta Embedded Signup, WABA-specific template approvals and real Cloud API delivery need separate integration work in Sandesh. Future profile and advertising services can integrate independently.
 
 ## Open decisions
 

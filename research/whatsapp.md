@@ -20,7 +20,7 @@ Google Business Profile has one reserved navigation entry. Its editing and publi
 
 [Meta’s Embedded Signup collection](https://www.postman.com/meta/whatsapp-business-platform/documentation/du6gzjv/embedded-signup) describes partner onboarding, permissions, business access and registration. [360dialog’s onboarding guide](https://docs.360dialog.com/docs/hub/embedded-signup) illustrates a provider implementation. Verify the current [Embedded Signup version and configuration](https://support.twilio.com/hc/en-us/articles/54890520784027-How-to-update-your-Meta-configuration-for-Embedded-Signup-ESU-v4) for the selected provider before engineering. Provider instructions can differ from a direct integration.
 
-1. Check existing workspace authorisation first. A business already connected through the standalone service should see the same assets. Do not register them again.
+1. Check existing workspace authorisation first. A business already connected through Sandesh should see the same assets. Do not register them again.
 2. For a new connection, an authorised admin chooses a business portfolio, WhatsApp Business Account (WABA) and phone number through Meta. Existing assets may be unavailable depending on ownership, provider and migration requirements. Mock assets are illustrative.
 3. Offer Business app coexistence only after an eligibility check. [Provider documentation](https://docs.360dialog.com/docs/hub/embedded-signup/coexistence-onboarding) describes app and QR steps. Never promise that every existing number can be linked in place.
 4. In production, bind the returned assets to the signed-in workspace on the server. Validate granted permissions, account ownership, registration, billing readiness where required, webhook subscription and [account health](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/). A completed window alone cannot establish send readiness. Allow cancellation, reconnect and removal of access.
@@ -64,7 +64,7 @@ These are Studio entry choices. The [provider-specific flow](https://docs.360dia
 
 ## Organisation scope and testing without a dedicated sender
 
-**Decision.** Use the internal organisation ID as the tenant boundary for both Studio and standalone WhatsApp access. Authorise membership and role on the server. Scope contacts, groups, permissions, campaigns and account associations to that organisation. Within it, map each Meta portfolio, WABA and phone-number ID explicitly. Share templates only within the correct WABA. Route callbacks using verified asset associations, never a browser-provided organisation ID alone.
+**Decision.** Use the internal organisation ID as the tenant boundary for Studio and its downstream services. Authorise membership and role on the server. Scope contacts, groups, permissions, campaigns and account associations to that organisation. Within it, map each Meta portfolio, WABA and phone-number ID explicitly. Share templates only within the correct WABA. Route callbacks using verified asset associations, never a browser-provided organisation ID alone.
 
 **Proposed test order**
 
