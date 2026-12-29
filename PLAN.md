@@ -19,19 +19,19 @@ Build a separate prototype with mock responses. No actual login, file upload, me
 
 These are proposed usability gates, not research results. If totals are unreliable, test a simpler contacts and offers product. If owners prefer their existing tools, stop before funding integrations. Validate willingness to pay with a concrete pilot commitment.
 
-## Later service boundaries
+## WhatsApp architecture proposal
 
-    Business UI
-        └── UI backend
-            ├── Workspace membership and permissions
-            ├── Customer summaries, audiences and permissions to contact
-            ├── Shared WhatsApp service for Studio and the standalone API product
-            ├── Google Business Profile service
-            └── Future Facebook and Instagram publishing services
+Biz Studio stays UI-only. Reuse Gharelu’s existing Sandesh API for WhatsApp. Relay is deferred unless several services eventually need a shared API.
 
-One UI backend can assemble a dashboard even when one provider is unavailable. Enforce business membership and action permissions on each request. Keep provider credentials server-side. Only the messaging service needs eligible recipient details. The Google service receives public content and the authorised location. Keep bulk work asynchronous and return a separate operation ID per channel. Recheck suppression before dispatch, deduplicate retries and reconcile outcomes before repeating uncertain requests.
+    Biz Studio UI ──────┐
+                       ├── Sandesh API ── messaging provider
+    Sandesh UI ────────┘
 
-Start with logical boundaries. Defer separate deployments until ownership, scaling or provider requirements justify them. Verify which existing messaging capabilities can be reused before building adapters.
+- Resolve the selected organisation to an authorised Sandesh workspace. Confirm the mapping before connecting real organisations. Keep server-side membership, role and sender ownership checks.
+- Start with a single frontend API client for contacts and groups. Test two organisations and verify that changes appear in both interfaces for the same workspace only. Then connect templates, campaigns and results. Keep the inbox out of the first UI.
+- Use fictional browser data for a sign-in-free demo. For API testing, use an isolated local Sandesh instance with a development identity and simulated delivery. Keep shared environments authenticated through UMS.
+- Meta Embedded Signup, WABA-specific template approvals and real Cloud API delivery need separate integration work in the messaging service. Never place provider secrets in the UI.
+- Revisit the backend boundary when adding Google Business Profile. Its service should receive public content and authorised locations only.
 
 ## Open decisions
 
