@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src http://localhost:19101; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Sign in · EaseYourBiz Studio</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="login.css" />
+  </head>
+  <body>
+    <main>
+      <section>
+        <div class="brand"><img src="../mark.svg" alt="" />EaseYourBiz <span>Studio</span></div>
+        <div class="form">
+          <small>Local preview</small>
+          <h1 id="title">Welcome back</h1>
+          <p id="lead">Use your Gharelu account to sign in to Studio.</p>
+          <div id="entry">
+            <button class="primary" data-mode="google">Continue with Google <span>↗</span></button>
+            <button data-mode="email">Continue with email</button>
+            <p>New to Gharelu? <button class="link" data-mode="signup">Create an account</button></p>
+          </div>
+          <div id="signed" hidden>
+            <a class="primary" href="../whatsapp/">Open demo workspace <span>→</span></a>
+            <button class="link" id="exit">Sign out of Studio</button>
+          </div>
+          <p id="error" role="alert"></p>
+        </div>
+        <footer>Exploring the prototype? <a href="../whatsapp/">Try the demo →</a></footer>
+      </section>
+      <aside>
+        <div class="art" aria-hidden="true">
+          <div class="card">
+            <div class="sender"><b>JC</b>June Café</div>
+            <div class="coffee">
+              Sunday<br /><em>brunch</em
+              ><svg viewBox="0 0 120 120">
+                <ellipse cx="57" cy="62" rx="53" ry="51" fill="#fff4d9" />
+                <path d="M88 53q33-9 19 13l-18 4" stroke="#165348" stroke-width="9" fill="none" />
+                <circle cx="55" cy="61" r="40" fill="#165348" />
+                <circle cx="55" cy="61" r="34" fill="#a6572f" stroke="#fcddac" stroke-width="5" />
+                <path d="M55 81Q19 57 40 46Q50 42 55 53Q62 39 73 47Q88 58 55 81" fill="#fff1d2" />
+              </svg>
+            </div>
+            <strong>Two coffees and pancakes for ₹499</strong>
+            <p>Join us this Sunday from 9 am.</p>
+          </div>
+          <div class="reply">Save a table for two, please! <span>✓✓</span></div>
+        </div>
+        <h2>Keep in touch with<br />your regulars.</h2>
+        <p>Plan a WhatsApp campaign, preview the message and choose who gets it.</p>
+      </aside>
+    </main>
+    <script src="login.js"></script>
+  </body>
+</html>

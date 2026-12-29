@@ -27,3 +27,7 @@ The requested direction is one business login, customer lookup by phone or email
 ## UI theme study
 
 [Compare eight desktop and mobile mockups](mockups/README.md). All data is fictional.
+
+## Local sign-in
+
+[Studio sign-in preview and integration notes](mockups/login/README.md)
