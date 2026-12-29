@@ -70,3 +70,23 @@ Product groups in the sidebar expand and collapse independently. Overview and wo
 ## Signed-in interface refinement
 
 The signed-in workspace follows the WhatsApp demo's compact Iris styling, colourful section icons and interactive states. Workspace switching and details are in the header; the signed-in user's profile and sign-out are at the bottom of the sidebar. Overview figures continue to use actual workspace data, and unavailable usage remains clearly labelled.
+
+## Account connection and sender selection
+
+The Accounts screen adopts the connection preview's Iris theme and lists workspace senders returned by Sandesh, with their name, number and status. Add number currently explains the proposed onboarding choices; Meta signup and third-party connections are not yet implemented. In a campaign draft, the connected sender selector shows the chosen name and number with a profile image when available, or an initial otherwise. Sender display names and photos shown to recipients remain subject to the connected provider's actual profile data and rules.
+
+## Campaign personalisation planning
+
+The main campaign screen includes a local preview using workspace messages, contacts and optional group selection. The group narrows the uploaded CSV and never adds contacts. Column mapping and previews are not saved or sent; existing campaign creation and roster management remain available. Real Meta template variables, campaign CSV persistence, consent verification and delivery still require backend integration.
+
+The new-campaign UI now has one entry point for simple and personalised campaigns. A CSV and group filter are optional; without a CSV the user can go directly to review. This flow is UI-only and does not save or send a campaign; existing saved campaigns remain accessible. Backend changes for draft persistence and Meta delivery will be planned separately.
+
+Each campaign setup step can be skipped for now, with missing details shown at review. The UI preview also accepts manually entered phone numbers and matches them against workspace contacts, as an alternative to a CSV or a group. This is not yet persisted or sent.
+
+The campaign send UI uses two successive confirmations and displays the number of locally eligible messages and rows needing attention. Counts are previews only: before a real send, Sandesh must recompute and present the authoritative count after group filtering, deduplication, consent and other exclusions. Sending remains disabled in the UI preview.
+
+Campaign deletion is a soft delete. Editors confirm the action in the campaign screen; deleted campaigns disappear from campaign lists and overview. The record remains in Sandesh, and hiding it does not cancel messages already being sent. No campaign history or restore interface is presented.
+
+## WhatsApp inbox
+
+The Studio sidebar orders Contacts, Inbox, Groups, Templates, Campaigns and Accounts. Inbox lists the signed-in user's sender-owned threads from Sandesh, with filters for all or a specific business number and open/closed state. The same customer has separate threads per sender. Sandesh currently uses simulated delivery and provider-specific inbound events; Meta onboarding, inbound webhooks, customer-service window enforcement and real replies remain to be implemented. For the first version, keep replies text-only (links can be included); defer attachments.
