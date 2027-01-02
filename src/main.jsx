@@ -10,7 +10,7 @@ import { WorkspaceDetails } from './WorkspaceDetails';
 import { Accounts } from './Accounts';
 import { Inbox } from './Inbox';
 import { createRoot } from 'react-dom/client';
-import { Smartphone, ContactRound, UsersRound, FileText, Megaphone, Plus, Search, LayoutDashboard, ChevronDown, Building2, MessagesSquare, Layers3, PanelLeftOpen, PanelLeftClose } from 'lucide-react';
+import { Smartphone, ContactRound, UsersRound, FileText, Megaphone, Plus, Search, LayoutDashboard, ChevronDown, Building2, MessagesSquare, Layers3 } from 'lucide-react';
 import './style.css';
 
 const api = location.protocol === 'https:' ? '/sandesh-api/api/v1' : 'http://localhost:19104/api/v1';
@@ -38,7 +38,6 @@ function Workspace() {
   const [spaces, setSpaces] = useState([]);
   const [workspace, setWorkspace] = useState('');
   const [section, setSection] = useState('overview');
-  const [inboxFocus, setInboxFocus] = useState(true);
   const [whatsappOpen, setWhatsappOpen] = useState(() => sessionStorage.getItem('biz-studio.whatsapp') !== 'closed');
   const [templateStatus, setTemplateStatus] = useState('All');
   const [workspaceDetails, setWorkspaceDetails] = useState(false);
@@ -152,7 +151,7 @@ function Workspace() {
   const filtered = items.filter(item => `${item.name || item.label || ''} ${item.phone_e164 || item.phone || ''} ${item.category || ''}`.toLowerCase().includes(query.toLowerCase()));
   const switchSection = id => { setItems([]); setQuery(''); setTemplateStatus('All'); setDialog(null); setSection(id); if (id !== 'overview') setWhatsappOpen(true); };
   const toggleWhatsapp = () => setWhatsappOpen(value => { sessionStorage.setItem('biz-studio.whatsapp', value ? 'closed' : 'open'); return !value; });
-  return <div className={`workspace-layout${section === 'inbox' ? ' inbox-workspace' : ''}${section === 'inbox' && inboxFocus ? ' inbox-focus' : ''}`}>
+  return <div className={`workspace-layout${section === 'inbox' ? ' inbox-workspace' : ''}`}>
     <aside className="sidebar">
       <div className="sidebar-brand"><div className="brand"><img src="/mark.svg" alt="" /><span className="brand-copy">EaseYourBiz <b>Studio</b></span></div><p className="brand-tagline">Your business. Our technologies. Endless possibilities.</p></div>
       <nav className="studio-navigation" aria-label="Studio navigation">
@@ -167,7 +166,7 @@ function Workspace() {
       </div>
     </aside>
     <main className="workspace-main">
-      <header className="workspace-header"><span className="header-location">{section === 'inbox' && <button type="button" className="inbox-nav-toggle icon-button" aria-label={inboxFocus ? 'Expand navigation' : 'Minimize navigation'} title={inboxFocus ? 'Expand navigation' : 'Minimize navigation'} onClick={() => setInboxFocus(value => !value)}>{inboxFocus ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>}{section === 'overview' ? 'Overview' : section === 'inbox' ? 'Inbox' : 'WhatsApp Business'}</span>{spaces.length > 0 && <div className="header-workspace"><span className="workspace-symbol"><Building2 size={17} aria-hidden="true"/></span><div className="header-workspace-select"><small>Workspace</small><div className="select-wrap"><select aria-label="Workspace" value={workspace} onChange={selectWorkspace}>{spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</select><ChevronDown size={15} aria-hidden="true"/></div></div><button className="workspace-detail-link" onClick={() => setWorkspaceDetails(true)}>Details</button></div>}</header>
+      <header className="workspace-header"><span className="header-location">{section === 'overview' ? 'Overview' : section === 'inbox' ? 'Inbox' : 'WhatsApp Business'}</span>{spaces.length > 0 && <div className="header-workspace"><span className="workspace-symbol"><Building2 size={17} aria-hidden="true"/></span><div className="header-workspace-select"><small>Workspace</small><div className="select-wrap"><select aria-label="Workspace" value={workspace} onChange={selectWorkspace}>{spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</select><ChevronDown size={15} aria-hidden="true"/></div></div><button className="workspace-detail-link" onClick={() => setWorkspaceDetails(true)}>Details</button></div>}</header>
       <div className="workspace-content">
         {section === 'overview' ? (workspace ? <Overview request={request} workspace={workspace} capabilities={capabilities} onNavigate={switchSection}/> : <div role="status" className="state-panel">{status}{!status.includes('Loading') && <button className="text-button" onClick={() => setAttempt(value => value + 1)}>Try again</button>}</div>) : section === 'inbox' ? (workspace ? <Inbox key={workspace} request={request} workspace={workspace} capabilities={capabilities} canManage={selectedSpace?.permissions?.includes('inbox.manage')}/> : <div className="state-panel" role="status">{status || 'No workspace available.'}</div>) : section === 'senders' ? <Accounts key={workspace} items={items} status={status} capabilities={capabilities} request={request} activateTestHost={activateTestHost} canManage={selectedSpace?.permissions?.includes('numbers.manage')} retry={() => workspace ? setRevision(value => value + 1) : setAttempt(value => value + 1)}/> : <>
         <div className="page-heading"><div><p className="eyebrow">WHATSAPP BUSINESS</p><h1>{page.label}</h1><p className="page-description">{{senders: 'Manage the numbers used for your WhatsApp messages.', contacts: 'Keep your contacts together in one place.', groups: 'Organise contacts into groups for your campaigns.', templates: 'Write and manage messages for your campaigns.', campaigns: 'Plan messages and keep track of your campaigns.'}[section]}</p></div>
