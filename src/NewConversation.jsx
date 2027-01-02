@@ -22,6 +22,9 @@ export function NewConversation({ request, onClose, onSent }) {
     const controller = new AbortController();
     request('GET', '/meta/inbox/numbers', null, controller.signal).then(rows => {
       setNumbers(rows); if (rows.length === 1) setConnection(rows[0].id);
+      rows.forEach(number => request('GET', `/meta/connections/${encodeURIComponent(number.id)}/profile`, null, controller.signal)
+        .then(profile => setNumbers(current => current.map(item => item.id === number.id ? { ...item, name: profile.name } : item)))
+        .catch(() => {}));
     }).catch(err => { if (err.name !== 'AbortError') setError(err.message); });
     return () => controller.abort();
   }, [request]);
@@ -54,7 +57,7 @@ export function NewConversation({ request, onClose, onSent }) {
   return <dialog ref={dialog} className="edit-dialog new-conversation-dialog" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
     <div className="dialog-heading"><div><p className="dialog-eyebrow">WHATSAPP BUSINESS · INBOX</p><h2>New conversation</h2><p className="dialog-subtitle">Start a conversation with an approved WhatsApp template.</p></div><button className="icon-button" type="button" aria-label="Close" disabled={busy} onClick={onClose}><X size={17}/></button></div>
     {result ? <div className="new-conversation-result" role="status"><strong>{result.state === 'accepted' ? 'Message accepted by Meta' : result.state === 'failed' ? 'Message rejected by Meta' : 'Message outcome not confirmed'}</strong><p>{result.state === 'accepted' ? 'Acceptance does not yet confirm delivery.' : result.state === 'failed' ? 'Check the number and template before trying again.' : 'Check the conversation and recipient before sending again.'}</p><button className="primary-button" type="button" onClick={() => onSent(result.conversation_id)}>Open conversation</button></div> : <form className="meta-settings-form" onSubmit={send}>
-      <label>From<select required value={connection} onChange={event => setConnection(event.target.value)}><option value="">Choose a connected number</option>{numbers.map(number => <option key={number.id} value={number.id}>{number.phone || 'Number unavailable'}</option>)}</select></label>
+      <label>From<select required value={connection} onChange={event => setConnection(event.target.value)}><option value="">Choose a connected number</option>{numbers.map(number => <option key={number.id} value={number.id}>{number.name ? `${number.name} · ` : ''}{number.phone || 'Number unavailable'}</option>)}</select></label>
       {!numbers.length && <p>No connected numbers are available.</p>}
       <PhoneNumberInput countryCode={country} onCountryCodeChange={setCountry} number={recipient} onNumberChange={setRecipient}/>
       <label>Approved WhatsApp template<select required value={selected} onChange={event => chooseTemplate(event.target.value)} disabled={!connection}><option value="">Choose a template</option>{templates.map(item => <option key={`${item.name}:${item.language}`} value={`${item.name}:${item.language}`}>{item.name} · {item.language}</option>)}</select></label>
