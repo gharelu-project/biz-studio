@@ -10,11 +10,11 @@ import { WorkspaceDetails } from './WorkspaceDetails';
 import { Accounts } from './Accounts';
 import { Inbox } from './Inbox';
 import { createRoot } from 'react-dom/client';
-import { Smartphone, Users, UsersRound, FileText, Megaphone, Plus, Search, LayoutDashboard, ChevronDown, Building2, MessageCircle } from 'lucide-react';
+import { Smartphone, ContactRound, UsersRound, FileText, Megaphone, Plus, Search, LayoutDashboard, ChevronDown, Building2, MessagesSquare, Layers3 } from 'lucide-react';
 import './style.css';
 
 const api = location.protocol === 'https:' ? '/sandesh-api/api/v1' : 'http://localhost:19104/api/v1';
-const icons = { overview: LayoutDashboard, senders: Smartphone, contacts: Users, inbox: MessageCircle, groups: UsersRound, templates: FileText, campaigns: Megaphone };
+const icons = { overview: LayoutDashboard, senders: Layers3, contacts: ContactRound, inbox: MessagesSquare, groups: UsersRound, templates: FileText, campaigns: Megaphone };
 const sections = [
   { id: 'overview', label: 'Overview' },
   { id: 'contacts', label: 'Contacts' },
