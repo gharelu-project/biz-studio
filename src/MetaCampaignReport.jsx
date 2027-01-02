@@ -18,6 +18,12 @@ export function MetaCampaignReport({ campaign, request, onClose }) {
     try { const page = await request('GET', `/meta/runs/${encodeURIComponent(id)}/recipients?limit=200`); setRecipients(current => ({...current, [id]: page})); }
     catch (err) { setError(err.message); }
   }
+  async function moreRecipients(id) {
+    try {
+      const page = await request('GET', `/meta/runs/${encodeURIComponent(id)}/recipients?limit=200&after=${encodeURIComponent(recipients[id].next_cursor)}`);
+      setRecipients(current => ({...current, [id]: {...page, items: [...current[id].items, ...page.items]}}));
+    } catch (err) { setError(err.message); }
+  }
   async function retry(id) {
     if (!window.confirm('Some unconfirmed messages may already have been delivered. Retry eligible messages anyway?')) return;
     setBusy(true); setError('');
@@ -25,5 +31,5 @@ export function MetaCampaignReport({ campaign, request, onClose }) {
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  return <dialog ref={dialog} className="edit-dialog campaign-dialog" onCancel={event => {event.preventDefault(); onClose();}}><div className="dialog-heading"><div><p className="dialog-eyebrow">CAMPAIGN</p><h2>{campaign.name}</h2></div><button className="icon-button" onClick={onClose} aria-label="Close">×</button></div>{error && <p role="status">{error}</p>}{!runs.length ? <p>No WhatsApp sends yet.</p> : runs.map(run => <section className="campaign-block" key={run.id}><h3>{run.template_name}</h3><p>{new Date(run.created_at).toLocaleString()} · {run.state}</p><p>{Object.entries(run.counts).map(([state, count]) => `${state}: ${count}`).join(' · ')}</p><button className="secondary-button" onClick={() => showRecipients(run.id)}>Show recipients</button> <button className="text-button" disabled={busy} onClick={() => retry(run.id)}>Retry unconfirmed after 2 hours</button>{recipients[run.id] && <><ul>{recipients[run.id].items.map(item => <li key={item.id}>{item.name} · {item.phone} · {item.state} · {item.attempts} attempts</li>)}</ul>{recipients[run.id].next_cursor && <p>Showing the first 200 recipients.</p>}</>}</section>)}<button className="secondary-button" onClick={onClose}>Close</button></dialog>;
+  return <dialog ref={dialog} className="edit-dialog campaign-dialog" onCancel={event => {event.preventDefault(); onClose();}}><div className="dialog-heading"><div><p className="dialog-eyebrow">CAMPAIGN</p><h2>{campaign.name}</h2></div><button className="icon-button" onClick={onClose} aria-label="Close">×</button></div>{error && <p role="status">{error}</p>}{!runs.length ? <p>No WhatsApp sends yet.</p> : runs.map(run => <section className="campaign-block" key={run.id}><h3>{run.template_name}</h3><p>{new Date(run.created_at).toLocaleString()} · {run.state}</p><p>{Object.entries(run.counts).map(([state, count]) => `${state}: ${count}`).join(' · ')}</p><button className="secondary-button" onClick={() => showRecipients(run.id)}>Show recipients</button> <button className="text-button" disabled={busy} onClick={() => retry(run.id)}>Retry unconfirmed after 2 hours</button>{recipients[run.id] && <><ul>{recipients[run.id].items.map(item => <li key={item.id}>{item.name} · {item.phone} · {item.state} · {item.attempts} attempts</li>)}</ul>{recipients[run.id].next_cursor && <button type="button" className="text-button" onClick={() => moreRecipients(run.id)}>Load more recipients</button>}</>}</section>)}<button className="secondary-button" onClick={onClose}>Close</button></dialog>;
 }
