@@ -8,5 +8,6 @@ RUN node -e 'const fs=require("fs"),p="mockups/login/login.js",u=new URL(process
 RUN npm run build
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
+COPY logging.conf /etc/nginx/conf.d/00-logging.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
