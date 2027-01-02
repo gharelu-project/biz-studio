@@ -29,3 +29,7 @@ Studio is the shared entry point for multiple services. UMS grants Studio access
 Run `make install` once, then `make run` and open http://localhost:19106. Use `make build` to build and `make clean` to remove the build. The existing login and WhatsApp screens remain prototypes alongside the React entry point.
 
 For Meta development testing, an authorized number manager can open **WhatsApp Business → Accounts → Development settings** and enter the Meta app ID, Embedded Signup configuration ID, HTTPS test origin and app secret. Sandesh stores the secret encrypted and applies edits without restarting. Opening **Show webhook details** displays the callback and verification token for Meta; keep the token private. Starting the tunnel and allowing the displayed domain and callback in Meta and UMS remain separate steps. Use UMS authentication and test data; the local development impersonation mode must not be exposed through a tunnel. **Send test message** submits a real single message through Meta using an approved static template or a confirmed recent-message reply window. Meta delivery status, real campaigns and inbox messaging are not implemented.
+
+### Staging image
+
+Build the Studio image with `--build-arg STUDIO_UMS_ORIGIN=https://dev-ums.easeyourbiz.in` for staging. The default is local UMS. The image serves Studio and proxies its UMS token and Sandesh API routes to the `ums` and `sandesh` services on the Compose network.
