@@ -10,7 +10,7 @@ import { WorkspaceDetails } from './WorkspaceDetails';
 import { Accounts } from './Accounts';
 import { Inbox } from './Inbox';
 import { createRoot } from 'react-dom/client';
-import { Smartphone, ContactRound, UsersRound, FileText, Megaphone, Plus, Search, LayoutDashboard, ChevronDown, Building2, MessagesSquare, Layers3 } from 'lucide-react';
+import { Smartphone, ContactRound, UsersRound, FileText, Megaphone, Plus, Search, LayoutDashboard, ChevronDown, Building2, MessagesSquare, Layers3, PanelLeftOpen, PanelLeftClose } from 'lucide-react';
 import './style.css';
 
 const api = location.protocol === 'https:' ? '/sandesh-api/api/v1' : 'http://localhost:19104/api/v1';
@@ -38,6 +38,7 @@ function Workspace() {
   const [spaces, setSpaces] = useState([]);
   const [workspace, setWorkspace] = useState('');
   const [section, setSection] = useState('overview');
+  const [inboxFocus, setInboxFocus] = useState(true);
   const [whatsappOpen, setWhatsappOpen] = useState(() => sessionStorage.getItem('biz-studio.whatsapp') !== 'closed');
   const [templateStatus, setTemplateStatus] = useState('All');
   const [workspaceDetails, setWorkspaceDetails] = useState(false);
@@ -80,12 +81,13 @@ function Workspace() {
       .catch(error => { if (error.name !== 'AbortError') setCapabilities(null); });
     return () => controller.abort();
   }, [valid, account]);
-  const request = useCallback(async (method, path, body, signal) => {
+  const request = useCallback(async (method, path, body, signal, extraHeaders = {}) => {
     let response;
     try {
+      const file = body instanceof Blob;
       response = await fetch(`${api}/workspaces/${encodeURIComponent(workspace)}${path}`, {
-        method, signal, headers: { Authorization: 'Bearer ' + account.accessToken, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-        body: body ? JSON.stringify(body) : undefined,
+        method, signal, headers: { Authorization: 'Bearer ' + account.accessToken, ...(body ? { 'Content-Type': file ? body.type : 'application/json' } : {}), ...extraHeaders },
+        body: body ? (file ? body : JSON.stringify(body)) : undefined,
       });
     } catch (error) {
       if (error.name === 'AbortError') throw error;
@@ -150,22 +152,22 @@ function Workspace() {
   const filtered = items.filter(item => `${item.name || item.label || ''} ${item.phone_e164 || item.phone || ''} ${item.category || ''}`.toLowerCase().includes(query.toLowerCase()));
   const switchSection = id => { setItems([]); setQuery(''); setTemplateStatus('All'); setDialog(null); setSection(id); if (id !== 'overview') setWhatsappOpen(true); };
   const toggleWhatsapp = () => setWhatsappOpen(value => { sessionStorage.setItem('biz-studio.whatsapp', value ? 'closed' : 'open'); return !value; });
-  return <div className="workspace-layout">
+  return <div className={`workspace-layout${section === 'inbox' ? ' inbox-workspace' : ''}${section === 'inbox' && inboxFocus ? ' inbox-focus' : ''}`}>
     <aside className="sidebar">
       <div className="sidebar-brand"><div className="brand"><img src="/mark.svg" alt="" /><span className="brand-copy">EaseYourBiz <b>Studio</b></span></div><p className="brand-tagline">Your business. Our technologies. Endless possibilities.</p></div>
       <nav className="studio-navigation" aria-label="Studio navigation">
-        <button className={section === 'overview' ? 'nav-active' : ''} aria-current={section === 'overview' ? 'page' : undefined} onClick={() => switchSection('overview')}><LayoutDashboard size={19} className="nav-mark" aria-hidden="true"/><span>Overview</span></button>
+        <button aria-label="Overview" title="Overview" className={section === 'overview' ? 'nav-active' : ''} aria-current={section === 'overview' ? 'page' : undefined} onClick={() => switchSection('overview')}><LayoutDashboard size={19} className="nav-mark" aria-hidden="true"/><span>Overview</span></button>
       </nav>
       <p className="sidebar-label">YOUR TOOLS</p>
       <button type="button" className="channel-heading" aria-expanded={whatsappOpen} aria-controls="whatsapp-navigation" onClick={toggleWhatsapp}><span className="channel-icon"><Smartphone size={17} aria-hidden="true" /></span><strong className="channel-text">WhatsApp Business</strong><ChevronDown size={16} className={`channel-chevron${whatsappOpen ? ' is-open' : ''}`} aria-hidden="true" /></button>
-      <nav id="whatsapp-navigation" aria-label="WhatsApp Business sections" hidden={!whatsappOpen}>{sections.filter(item => item.id !== 'overview').map(item => <button key={item.id} disabled={accessState !== 'ready'} title={accessState !== 'ready' ? 'WhatsApp Business is not available for this account' : undefined} className={section === item.id ? 'nav-active' : ''} aria-current={section === item.id ? 'page' : undefined} onClick={() => switchSection(item.id)}>{React.createElement(icons[item.id], { size: 19, className: 'nav-mark', 'aria-hidden': true })}<span className="nav-label">{item.label}</span></button>)}{accessState === 'denied' && <p className="service-unavailable">Not enabled for this account</p>}</nav>
+      <nav id="whatsapp-navigation" aria-label="WhatsApp Business sections" hidden={!whatsappOpen}>{sections.filter(item => item.id !== 'overview').map(item => <button key={item.id} disabled={accessState !== 'ready'} title={accessState !== 'ready' ? 'WhatsApp Business is not available for this account' : item.label} aria-label={item.label} className={section === item.id ? 'nav-active' : ''} aria-current={section === item.id ? 'page' : undefined} onClick={() => switchSection(item.id)}>{React.createElement(icons[item.id], { size: 19, className: 'nav-mark', 'aria-hidden': true })}<span className="nav-label">{item.label}</span></button>)}{accessState === 'denied' && <p className="service-unavailable">Not enabled for this account</p>}</nav>
       <div className="future-tools" aria-label="Upcoming tools"><div><span>Google Business Profile</span><small>Coming soon</small></div><div><span>Customer retention</span><small>Coming soon</small></div></div>
       <div className="sidebar-footer">
         <ProfileMenu account={account} api={api} onSignOut={signOut}/>
       </div>
     </aside>
     <main className="workspace-main">
-      <header className="workspace-header"><span className="header-location">{section === 'overview' ? 'Overview' : 'WhatsApp Business'}</span>{spaces.length > 0 && <div className="header-workspace"><span className="workspace-symbol"><Building2 size={17} aria-hidden="true"/></span><div className="header-workspace-select"><small>Workspace</small><div className="select-wrap"><select aria-label="Workspace" value={workspace} onChange={selectWorkspace}>{spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</select><ChevronDown size={15} aria-hidden="true"/></div></div><button className="workspace-detail-link" onClick={() => setWorkspaceDetails(true)}>Details</button></div>}</header>
+      <header className="workspace-header"><span className="header-location">{section === 'inbox' && <button type="button" className="inbox-nav-toggle icon-button" aria-label={inboxFocus ? 'Expand navigation' : 'Minimize navigation'} title={inboxFocus ? 'Expand navigation' : 'Minimize navigation'} onClick={() => setInboxFocus(value => !value)}>{inboxFocus ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>}{section === 'overview' ? 'Overview' : section === 'inbox' ? 'Inbox' : 'WhatsApp Business'}</span>{spaces.length > 0 && <div className="header-workspace"><span className="workspace-symbol"><Building2 size={17} aria-hidden="true"/></span><div className="header-workspace-select"><small>Workspace</small><div className="select-wrap"><select aria-label="Workspace" value={workspace} onChange={selectWorkspace}>{spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</select><ChevronDown size={15} aria-hidden="true"/></div></div><button className="workspace-detail-link" onClick={() => setWorkspaceDetails(true)}>Details</button></div>}</header>
       <div className="workspace-content">
         {section === 'overview' ? (workspace ? <Overview request={request} workspace={workspace} capabilities={capabilities} onNavigate={switchSection}/> : <div role="status" className="state-panel">{status}{!status.includes('Loading') && <button className="text-button" onClick={() => setAttempt(value => value + 1)}>Try again</button>}</div>) : section === 'inbox' ? (workspace ? <Inbox key={workspace} request={request} workspace={workspace} capabilities={capabilities} canManage={selectedSpace?.permissions?.includes('inbox.manage')}/> : <div className="state-panel" role="status">{status || 'No workspace available.'}</div>) : section === 'senders' ? <Accounts key={workspace} items={items} status={status} capabilities={capabilities} request={request} activateTestHost={activateTestHost} canManage={selectedSpace?.permissions?.includes('numbers.manage')} retry={() => workspace ? setRevision(value => value + 1) : setAttempt(value => value + 1)}/> : <>
         <div className="page-heading"><div><p className="eyebrow">WHATSAPP BUSINESS</p><h1>{page.label}</h1><p className="page-description">{{senders: 'Manage the numbers used for your WhatsApp messages.', contacts: 'Keep your contacts together in one place.', groups: 'Organise contacts into groups for your campaigns.', templates: 'Write and manage messages for your campaigns.', campaigns: 'Plan messages and keep track of your campaigns.'}[section]}</p></div>

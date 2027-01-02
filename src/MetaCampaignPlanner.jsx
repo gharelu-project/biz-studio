@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { parseCampaignCsv } from './campaign-csv';
 import { X } from 'lucide-react';
+import { attachmentInfo } from './attachment';
 
 export function MetaCampaignPlanner({ request, onClose }) {
   const dialog = useRef(null);
   const campaign = useRef(null);
   const sendKey = useRef(crypto.randomUUID());
+  const uploadedImage = useRef(null);
   const [connections, setConnections] = useState([]);
   const [groups, setGroups] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -20,6 +22,8 @@ export function MetaCampaignPlanner({ request, onClose }) {
   const [importConfirmed, setImportConfirmed] = useState(false);
   const [name, setName] = useState('');
   const [templateKey, setTemplateKey] = useState('');
+  const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
   const [sources, setSources] = useState([]);
   const [consent, setConsent] = useState(false);
   const [review, setReview] = useState(null);
@@ -35,16 +39,22 @@ export function MetaCampaignPlanner({ request, onClose }) {
     return () => controller.abort();
   }, [request]);
   useEffect(() => {
-    setTemplateKey(''); setTemplates([]); setReview(null);
+    setTemplateKey(''); setTemplates([]); setReview(null); setImage(null); uploadedImage.current = null;
     if (!connection) return;
     const controller = new AbortController();
     request('GET', `/meta/connections/${encodeURIComponent(connection)}/campaign-templates`, null, controller.signal)
       .then(setTemplates).catch(err => { if (err.name !== 'AbortError') setError(err.message); });
     return () => controller.abort();
   }, [connection, request]);
+  useEffect(() => {
+    if (!image) { setImagePreview(''); return; }
+    const url = URL.createObjectURL(image); setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
   const template = templates.find(t => `${t.name}:${t.language}` === templateKey);
   function chooseTemplate(value) {
     setTemplateKey(value); setReview(null);
+    setImage(null); uploadedImage.current = null;
     const selected = templates.find(t => `${t.name}:${t.language}` === value);
     setSources(Array.from({length: selected?.parameter_count || 0}, () => ({source: 'first_name', value: ''})));
   }
@@ -73,10 +83,17 @@ export function MetaCampaignPlanner({ request, onClose }) {
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  const payload = () => ({ connection_id: connection, template_name: template.name, language: template.language, purpose: 'marketing', request_id: sendKey.current, parameter_sources: sources });
+  const payload = () => ({ connection_id: connection, template_name: template.name, language: template.language, purpose: 'marketing', request_id: sendKey.current, parameter_sources: sources, header_media_id: uploadedImage.current?.id || null });
   async function prepare(event) {
     event.preventDefault(); setError(''); setBusy(true); setReview(null);
     try {
+      if (template.header_format === 'IMAGE' && !uploadedImage.current) {
+        if (!image) throw new Error('Choose an image for this template.');
+        const info = attachmentInfo(image);
+        if (info.kind !== 'image') throw new Error('Choose a JPEG, PNG or WebP image.');
+        uploadedImage.current = await request('POST', `/meta/connections/${encodeURIComponent(connection)}/campaign-media`, image, undefined,
+          { 'Content-Type': info.mime, 'X-File-Name': encodeURIComponent(image.name), 'X-Request-ID': crypto.randomUUID() });
+      }
       if (!campaign.current) {
         const created = await request('POST', '/campaigns', {name: name.trim()});
         campaign.current = {id: created.id, audienceType, group, importId: importPreview?.import_id};
@@ -102,6 +119,7 @@ export function MetaCampaignPlanner({ request, onClose }) {
       <label className="planner-label">Recipients<select value={audienceType} disabled={!!campaign.current} onChange={e => {setAudienceType(e.target.value); setReview(null);}}><option value="group">Contact group</option><option value="csv">Upload CSV</option></select></label>
       {audienceType === 'group' ? <label className="planner-label">Contact group<select required value={group} disabled={!!campaign.current} onChange={e => {setGroup(e.target.value); setReview(null);}}><option value="">Choose a group</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name} · {g.member_count} contacts</option>)}</select></label> : <section><label className="planner-label">CSV file<input type="file" accept=".csv,text/csv" disabled={!!campaign.current || importConfirmed} onChange={chooseCsv}/></label>{csvColumns.length > 0 && <><label className="planner-label">Name column (optional)<select disabled={!!importPreview} value={nameColumn} onChange={e => setNameColumn(e.target.value)}><option value="">Use phone number as name</option>{csvColumns.map(c => <option key={c}>{c}</option>)}</select></label><label className="planner-label">Phone column<select required disabled={!!importPreview} value={phoneColumn} onChange={e => setPhoneColumn(e.target.value)}><option value="">Choose a column</option>{csvColumns.map(c => <option key={c}>{c}</option>)}</select></label><p>Use international numbers with +, or Indian numbers without a country code.</p>{!importPreview && <button type="button" className="secondary-button" disabled={busy || !phoneColumn} onClick={previewCsv}>Review CSV</button>}</>}{importPreview && <><p>{Object.entries(importPreview.counts).map(([state,count]) => `${state}: ${count}`).join(' · ')}</p>{importPreview.rows.slice(0,10).map(row => <p key={row.line}>Row {row.line}: {row.status}{row.note ? ` — ${row.note}` : ''}</p>)}{!importConfirmed ? <button type="button" className="secondary-button" disabled={busy} onClick={confirmCsv}>Confirm contact import</button> : <p>Contact import confirmed.</p>}</>}</section>}
       <label className="planner-label">Approved WhatsApp template<select required value={templateKey} onChange={e => chooseTemplate(e.target.value)}><option value="">Choose a template</option>{templates.map(t => <option key={`${t.name}:${t.language}`} value={`${t.name}:${t.language}`}>{t.name} · {t.language}</option>)}</select></label>
+      {template?.header_format === 'IMAGE' && <label className="planner-label">Template image<input type="file" accept=".jpg,.jpeg,.png,.webp" required onChange={event => { setImage(event.target.files?.[0] || null); uploadedImage.current = null; setReview(null); }}/><small>JPEG, PNG or WebP, up to 5 MB. The image is uploaded to Meta when you review.</small>{imagePreview && <img className="campaign-image-preview" src={imagePreview} alt="Selected campaign image"/>}</label>}
       {template && <p>{template.body}</p>}
       {sources.map((source, i) => <div key={i}><label className="planner-label">Value {i + 1}<select value={source.source} onChange={e => {setSources(sources.map((s, j) => j === i ? {source: e.target.value, value: ''} : s)); setReview(null);}}><option value="first_name">Contact first name</option><option value="name">Contact full name</option><option value="literal">Same value for everyone</option>{audienceType === 'csv' && <option value="csv">Value from CSV</option>}</select></label>{source.source === 'literal' && <input required value={source.value} onChange={e => {setSources(sources.map((s,j) => j === i ? {...s, value: e.target.value} : s)); setReview(null);}} placeholder="Enter a value"/>}{source.source === 'csv' && <select required value={source.value} onChange={e => {setSources(sources.map((s,j) => j === i ? {...s, value: e.target.value} : s)); setReview(null);}}><option value="">Choose a CSV column</option>{csvColumns.map(c => <option key={c}>{c}</option>)}</select>}</div>)}
       <label><input type="checkbox" checked={consent} onChange={e => {setConsent(e.target.checked); setReview(null);}}/> I confirm these contacts agreed to receive marketing messages.</label>

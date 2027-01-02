@@ -31,6 +31,9 @@ function ConnectionPreview({ onClose, request, onSaved, canManage }) {
 
 function MetaNumber({ sender, request, onUpdated, onRemoved, canManage, devEnabled, selected, onSelect }) {
   const [profileName, setProfileName] = useState('');
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsDialog = useRef(null);
+  useEffect(() => { if (selected && detailsOpen) detailsDialog.current?.showModal(); }, [selected, detailsOpen]);
   const [open, setOpen] = useState(false);
   const [pin, setPin] = useState('');
   const [pinRetired, setPinRetired] = useState(false);
@@ -70,8 +73,10 @@ function MetaNumber({ sender, request, onUpdated, onRemoved, canManage, devEnabl
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  return <article className="meta-number-entry"><button type="button" className={`meta-number-row${selected ? ' selected' : ''}`} onClick={onSelect} aria-pressed={selected}><SenderAvatar sender={{ label: profileName || 'Meta' }}/><span className="meta-number-summary"><strong>{profileName || 'WhatsApp number'}</strong><small>{sender.phone || 'Number unavailable'}</small></span><span className="sender-status">{states[sender.state] || 'Setup needs attention'}</span></button>
+  return <article className="meta-number-entry"><button type="button" className={`meta-number-row${selected ? ' selected' : ''}`} onClick={() => { onSelect(); setDetailsOpen(true); }} aria-pressed={selected}><SenderAvatar sender={{ label: profileName || 'Meta' }}/><span className="meta-number-summary"><strong>{profileName || 'WhatsApp number'}</strong><small>{sender.phone || 'Number unavailable'}</small></span><span className="sender-status">{states[sender.state] || 'Setup needs attention'}</span></button>
     {selected && <aside className="meta-number-details" aria-label="Number details"><h3>Number details</h3><div className="meta-number-detail-grid"><div><small>Display name</small><strong>{profileName || 'Unavailable'}</strong></div><div><small>Phone number</small><strong>{sender.phone || 'Unavailable'}</strong></div><div><small>Status</small><strong>{states[sender.state] || 'Setup needs attention'}</strong></div><div><small>WhatsApp account ID</small><strong>{sender.meta_account_id || 'Unavailable'}</strong></div><div><small>Phone number ID</small><strong>{sender.meta_phone_id || 'Unavailable'}</strong></div><div><small>Connected on</small><strong>{sender.connected_at ? new Date(sender.connected_at).toLocaleDateString() : 'Unavailable'}</strong></div></div>
+    <button className="secondary-button" type="button" onClick={() => setDetailsOpen(true)}>Manage number</button>
+    {detailsOpen && <dialog ref={detailsDialog} className="edit-dialog number-details-dialog" onCancel={event => { event.preventDefault(); if (!busy && !sendingTest) setDetailsOpen(false); }}><div className="dialog-heading"><div><p className="dialog-eyebrow">WHATSAPP NUMBER</p><h2>{profileName || sender.phone || 'Number details'}</h2><p className="dialog-subtitle">{profileName && sender.phone ? sender.phone : 'Manage this connection'}</p></div><button className="icon-button" type="button" aria-label="Close" disabled={busy || sendingTest} onClick={() => setDetailsOpen(false)}><X size={17}/></button></div>
     <div className="meta-number-actions">
     {sender.state === 'authorized' && canManage && !open && <button className="secondary-button" onClick={() => setOpen(true)}>Finish setup</button>}
     {sender.state === 'coexistence_pending' && canManage && <button className="secondary-button" disabled={busy} onClick={setupBusinessApp}>{busy ? 'Setting up…' : 'Continue setup'}</button>}
@@ -83,6 +88,7 @@ function MetaNumber({ sender, request, onUpdated, onRemoved, canManage, devEnabl
     {sender.state === 'authorized' && open && <form className="meta-registration" onSubmit={register}><strong>Finish setting up this number</strong><p>Check your number in <a href="https://business.facebook.com/wa/manage/" target="_blank" rel="noopener noreferrer">WhatsApp Manager ↗</a>. Open its settings and look for “Two-step verification.”</p><p>If you see that setting, use your six-digit PIN. Forgot it? Choose “Change PIN” there to set a new one. If your number has no PIN yet, choose one and keep it safe.</p><label className="meta-pin-choice"><input type="checkbox" checked={pinRetired} onChange={event => { setPinRetired(event.target.checked); setPin(''); }}/> Meta no longer shows “Two-step verification” for this number</label>{pinRetired ? <p>Meta has retired the PIN for eligible numbers. You won’t need to remember one for this step.</p> : <label>Six-digit PIN<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" maxLength="6" required value={pin} onChange={event => setPin(event.target.value)}/></label>}<div className="heading-actions"><button className="primary-button" disabled={busy || (!pinRetired && !/^[0-9]{6}$/.test(pin))}>Finish setup</button><button className="secondary-button" type="button" disabled={busy} onClick={() => { setPin(''); setPinRetired(false); setOpen(false); }}>Cancel</button></div></form>}
     {canManage && confirmRemove && <div role="group" aria-label="Confirm removal"><p>Remove this number and its saved authorization from this workspace? Connections in other workspaces remain. This does not delete the number, revoke access in Meta, or cancel messages already being sent.</p><div className="heading-actions"><button className="secondary-button" type="button" disabled={busy} onClick={remove}>{busy ? 'Removing…' : 'Confirm removal'}</button><button className="text-button" type="button" disabled={busy} onClick={() => setConfirmRemove(false)}>Cancel</button></div></div>}
     {error && <p role="alert">{error}</p>}
+    </dialog>}
   </aside>}</article>;
 }
 
