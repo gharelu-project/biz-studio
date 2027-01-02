@@ -1,7 +1,8 @@
 // Local Studio sign-in through UMS.
 const issuer = 'http://localhost:19101',
   client = 'biz-studio',
-  callback = 'http://localhost:19106/login/';
+  callback = location.protocol === 'https:' ? location.origin + '/login/' : 'http://localhost:19106/login/',
+  tokenEndpoint = location.protocol === 'https:' ? '/ums-token' : issuer + '/token';
 const $ = (selector) => document.querySelector(selector);
 const encode = (bytes) =>
   btoa(String.fromCharCode(...bytes))
@@ -43,7 +44,7 @@ async function complete() {
   const flow = JSON.parse(stored || 'null');
   if (!flow?.state || flow.state !== params.get('state') || !params.get('code'))
     return fail('Sign-in was cancelled or expired. Please start again.');
-  const res = await fetch(issuer + '/token', {
+  const res = await fetch(tokenEndpoint, {
     method: 'POST',
     credentials: 'omit',
     redirect: 'error',

@@ -1,0 +1,78 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+
+export function MetaCampaignPlanner({ request, onClose }) {
+  const dialog = useRef(null);
+  const campaign = useRef(null);
+  const sendKey = useRef(crypto.randomUUID());
+  const [connections, setConnections] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [templates, setTemplates] = useState([]);
+  const [connection, setConnection] = useState('');
+  const [group, setGroup] = useState('');
+  const [name, setName] = useState('');
+  const [templateKey, setTemplateKey] = useState('');
+  const [sources, setSources] = useState([]);
+  const [consent, setConsent] = useState(false);
+  const [review, setReview] = useState(null);
+  const [run, setRun] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([request('GET', '/meta/connections', null, controller.signal), request('GET', '/groups', null, controller.signal)])
+      .then(([numbers, savedGroups]) => { setConnections(numbers.filter(n => ['registered', 'coexistence_subscribed'].includes(n.state))); setGroups(savedGroups); })
+      .catch(err => { if (err.name !== 'AbortError') setError(err.message); });
+    return () => controller.abort();
+  }, [request]);
+  useEffect(() => {
+    setTemplateKey(''); setTemplates([]); setReview(null);
+    if (!connection) return;
+    const controller = new AbortController();
+    request('GET', `/meta/connections/${encodeURIComponent(connection)}/campaign-templates`, null, controller.signal)
+      .then(setTemplates).catch(err => { if (err.name !== 'AbortError') setError(err.message); });
+    return () => controller.abort();
+  }, [connection, request]);
+  const template = templates.find(t => `${t.name}:${t.language}` === templateKey);
+  function chooseTemplate(value) {
+    setTemplateKey(value); setReview(null);
+    const selected = templates.find(t => `${t.name}:${t.language}` === value);
+    setSources(Array.from({length: selected?.parameter_count || 0}, () => ({source: 'first_name', value: ''})));
+  }
+  const payload = () => ({ connection_id: connection, template_name: template.name, language: template.language, purpose: 'marketing', request_id: sendKey.current, parameter_sources: sources });
+  async function prepare(event) {
+    event.preventDefault(); setError(''); setBusy(true); setReview(null);
+    try {
+      if (!campaign.current) {
+        const created = await request('POST', '/campaigns', {name: name.trim()});
+        campaign.current = {id: created.id, group};
+      }
+      if (campaign.current.group !== group) throw new Error('Close and create a new campaign to choose a different group.');
+      await request('PATCH', `/campaigns/${campaign.current.id}/roster`, {add_group_ids: [group]});
+      if (consent) await request('POST', `/meta/campaigns/${campaign.current.id}/audience-consent`, {purpose: 'marketing', source: 'Confirmed by campaign operator', confirmed: true});
+      setReview(await request('POST', `/meta/campaigns/${campaign.current.id}/review`, payload()));
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  async function send() {
+    setBusy(true); setError('');
+    try { setRun(await request('POST', `/meta/campaigns/${campaign.current.id}/runs`, {...payload(), review_revision: review.revision})); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  return <dialog ref={dialog} className="edit-dialog campaign-planner" onCancel={event => {event.preventDefault(); onClose();}}><div className="dialog-heading"><div><p className="dialog-eyebrow">CAMPAIGNS</p><h2>Send a campaign</h2><p className="dialog-subtitle">Choose a connected number, an approved template and a contact group.</p></div><button className="icon-button" onClick={onClose} aria-label="Close"><X size={17}/></button></div>
+    {run ? <section><h3>Campaign queued</h3><p>{run.counts?.queued || 0} messages are ready to send. Delivery updates will arrive from Meta.</p><button className="primary-button" onClick={onClose}>Done</button></section> : <form onSubmit={prepare}>
+      <label className="planner-label">Campaign name<input required maxLength={120} value={name} onChange={e => {setName(e.target.value); setReview(null);}} disabled={!!campaign.current}/></label>
+      <label className="planner-label">Business number<select required value={connection} onChange={e => setConnection(e.target.value)}><option value="">Choose a connected number</option>{connections.map(n => <option key={n.id} value={n.id}>{n.phone}</option>)}</select></label>
+      <label className="planner-label">Contact group<select required value={group} disabled={!!campaign.current} onChange={e => {setGroup(e.target.value); setReview(null);}}><option value="">Choose a group</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name} · {g.member_count} contacts</option>)}</select></label>
+      <label className="planner-label">Approved WhatsApp template<select required value={templateKey} onChange={e => chooseTemplate(e.target.value)}><option value="">Choose a template</option>{templates.map(t => <option key={`${t.name}:${t.language}`} value={`${t.name}:${t.language}`}>{t.name} · {t.language}</option>)}</select></label>
+      {template && <p>{template.body}</p>}
+      {sources.map((source, i) => <div key={i}><label className="planner-label">Value {i + 1}<select value={source.source} onChange={e => {setSources(sources.map((s, j) => j === i ? {source: e.target.value, value: ''} : s)); setReview(null);}}><option value="first_name">Contact first name</option><option value="name">Contact full name</option><option value="literal">Same value for everyone</option></select></label>{source.source === 'literal' && <input required value={source.value} onChange={e => {setSources(sources.map((s,j) => j === i ? {...s, value: e.target.value} : s)); setReview(null);}} placeholder="Enter a value"/>}</div>)}
+      <label><input type="checkbox" checked={consent} onChange={e => {setConsent(e.target.checked); setReview(null);}}/> I confirm these contacts agreed to receive marketing messages.</label>
+      <p>Only contacts with recorded consent are eligible. Confirming records consent for this group.</p>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {review && <section><h3>Review</h3><p>{review.eligible} eligible · {review.excluded} excluded · {review.total} total</p>{review.examples.map(example => <div key={example.contact_id}><strong>{example.name}</strong><p>{example.text}</p></div>)}<button type="button" className="primary-button" disabled={busy || !review.eligible} onClick={send}>Confirm and send {review.eligible} messages</button></section>}
+      <div className="planner-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={busy || !template || !connection || !group || !name.trim()}>{busy ? 'Working…' : 'Review campaign'}</button></div>
+    </form>}</dialog>;
+}

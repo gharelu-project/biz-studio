@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronUp, LogOut, UserRound, X } from 'lucide-react';
 
-export function ProfileMenu({ account, onSignOut }) {
+export function ProfileMenu({ account, onSignOut, api }) {
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');
@@ -12,11 +12,11 @@ export function ProfileMenu({ account, onSignOut }) {
     if (!open) return;
     const controller = new AbortController();
     setError('');
-    fetch('http://localhost:19104/api/v1/me/profile', { headers: { Authorization: 'Bearer ' + account.accessToken }, signal: controller.signal })
+    fetch(api + '/me/profile', { headers: { Authorization: 'Bearer ' + account.accessToken }, signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Profile details are temporarily unavailable.'); return response.json(); })
       .then(setProfile).catch(err => { if (err.name !== 'AbortError') setError(err.message); });
     return () => controller.abort();
-  }, [open, account]);
+  }, [open, account, api]);
   useEffect(() => {
     if (!photo) { setPreview(''); return; }
     const url = URL.createObjectURL(photo); setPreview(url); return () => URL.revokeObjectURL(url);

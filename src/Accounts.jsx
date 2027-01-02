@@ -1,11 +1,15 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { ArrowRight, Building2, CircleHelp, Plus, Smartphone, UserRound, X } from 'lucide-react';
+import { MetaSignup } from './MetaSignup';
+import { MetaManual } from './MetaManual';
+import { MetaDevSettings } from './MetaDevSettings';
+import { MetaTestMessage } from './MetaTestMessage';
+import { ArrowRight, Building2, CircleHelp, KeyRound, LogIn, Plus, Smartphone, UserRound, X } from 'lucide-react';
 
 const choices = [
-  { id: 'new', title: 'A new or available number', description: 'Set up a number for the WhatsApp Business Platform.', icon: Plus, detail: 'Meta guides you through choosing or creating business assets and verifying an eligible number.' },
-  { id: 'business', title: 'WhatsApp Business app', description: 'Explore using your existing app number with the API.', icon: Smartphone, detail: 'Eligible businesses may be able to use the same number in the WhatsApp Business app and with the API. Meta checks eligibility during signup.' },
-  { id: 'existing', title: 'Already using the WhatsApp API', description: 'Connect an existing account or explore a provider transfer.', icon: Building2, detail: 'Connecting or transferring an existing account depends on your current provider and Meta’s requirements.' },
-  { id: 'personal', title: 'Personal WhatsApp or a third-party service', description: 'Understand your options before connecting.', icon: UserRound, detail: 'Personal accounts may need a different business setup. Third-party providers have different terms and connection methods; none is integrated yet.' },
+  { id: 'new', title: 'A new number', description: 'I have a number I want to start using for my business.', icon: Plus, detail: 'Use a new or available phone number to connect with your customers.' },
+  { id: 'business', title: 'WhatsApp Business app', description: 'I already use the WhatsApp Business app on my phone.', icon: Smartphone, detail: 'You may be able to keep chatting in the WhatsApp Business app while using this number with Sandesh. Meta will check if your number is eligible.' },
+  { id: 'existing', title: 'Another business service', description: 'I already use another service to message customers on WhatsApp.', icon: Building2, detail: 'For businesses that already use another service to manage WhatsApp messages.' },
+  { id: 'personal', title: 'Personal WhatsApp', description: 'I use the regular WhatsApp app on my phone.', icon: UserRound, detail: 'For a number you currently use for personal chats. Connecting through an unofficial service could put your WhatsApp account at risk.' },
 ];
 
 export function SenderAvatar({ sender }) {
@@ -13,25 +17,95 @@ export function SenderAvatar({ sender }) {
   return <span className="sender-avatar" aria-hidden="true">{sender.profile_photo_url ? <img src={sender.profile_photo_url} alt="" /> : name.trim().slice(0, 1).toUpperCase()}</span>;
 }
 
-function ConnectionPreview({ onClose }) {
+function ConnectionPreview({ onClose, request, onSaved, canManage }) {
   const dialog = useRef(null);
   const [choice, setChoice] = useState(null);
+  const [method, setMethod] = useState('');
   useEffect(() => { dialog.current?.showModal(); }, []);
   return <dialog ref={dialog} className="edit-dialog connection-dialog" onCancel={event => { event.preventDefault(); onClose(); }}>
-    <div className="dialog-heading"><div><p className="dialog-eyebrow">ADD A NUMBER</p><h2>{choice ? choice.title : 'How do you use WhatsApp?'}</h2><p className="dialog-subtitle">{choice ? choice.detail : 'Choose what you have today. We’ll guide you through the next step.'}</p></div><button className="icon-button" aria-label="Close" onClick={onClose}><X size={17}/></button></div>
-    {!choice ? <div className="connection-options">{choices.map((item, index) => <button key={item.id} className="connection-option" onClick={() => setChoice(item)}><span className={`connection-option-icon option-${index}`}><item.icon size={19}/></span><span><strong>{item.title}</strong><small>{item.description}</small></span><ArrowRight size={16}/></button>)}</div> : <div className="connection-preview-note"><strong>Connection coming soon</strong><p>Meta signup and third-party connections aren’t available yet. This is a preview; no account will be connected.</p></div>}
-    <div className="connection-dialog-footer">{choice ? <button className="secondary-button" onClick={() => setChoice(null)}>Back to options</button> : <span>This preview won’t connect an account or open Meta.</span>}<button className="text-button" onClick={onClose}>Close</button></div>
+    <div className="dialog-heading"><div>{choice && <span className={`connection-option-icon option-${choices.indexOf(choice)} connection-selected-icon`}><choice.icon size={22}/></span>}<p className="dialog-eyebrow">{choice ? 'YOUR CONNECTION' : 'ADD A NUMBER'}</p><h2>{choice ? choice.title : 'Let’s connect your number'}</h2><p className="dialog-subtitle">{choice ? choice.detail : 'First, tell us how you use WhatsApp today.'}</p></div><button className="icon-button" aria-label="Close" onClick={onClose}><X size={17}/></button></div>
+    {!choice ? <div className="connection-options">{choices.map((item, index) => <button key={item.id} className="connection-option" onClick={() => setChoice(item)}><span className={`connection-option-icon option-${index}`}><item.icon size={19}/></span><span><strong>{item.title}</strong><small>{item.description}</small></span><ArrowRight size={16}/></button>)}</div> : choice.id === 'personal' ? <div className="connection-preview-note"><strong>Connection coming soon</strong><p>This option is not available yet.</p></div> : !canManage ? <div className="connection-preview-note"><strong>Ask an administrator to connect a number</strong><p>Your workspace role does not have permission to manage numbers.</p></div> : choice.id === 'existing' && !method ? <div className="connection-methods"><p className="connection-methods-heading">Choose how to connect</p><button className="connection-method" onClick={() => setMethod('signup')}><span className="connection-method-icon"><LogIn size={20}/></span><span><strong>Connect with Meta</strong><small>Sign in and allow access to your number. No token needed.</small></span><ArrowRight size={17}/></button><button className="connection-method" onClick={() => setMethod('manual')}><span className="connection-method-icon manual"><KeyRound size={20}/></span><span><strong>Use my Meta app details</strong><small>Enter the details from an app your business manages.</small></span><ArrowRight size={17}/></button></div> : method === 'manual' ? <MetaManual request={request} onSaved={onSaved}/> : <MetaSignup request={request} onSaved={onSaved} coexistence={choice.id === 'business'}/>}
+    <div className="connection-dialog-footer">{choice ? <button className="secondary-button" onClick={() => { if (method) setMethod(''); else setChoice(null); }}>← {method ? 'Back to connection methods' : 'Back to options'}</button> : <span>Choose the option that feels closest to your business.</span>}</div>
   </dialog>;
 }
 
-export function Accounts({ items, status, capabilities, retry }) {
+function MetaNumber({ sender, request, onUpdated, onRemoved, canManage, devEnabled }) {
+  const [open, setOpen] = useState(false);
+  const [pin, setPin] = useState('');
+  const [pinRetired, setPinRetired] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [showTest, setShowTest] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+  const states = { authorized: 'Setup incomplete', manual_pending: 'Details saved · messaging setup incomplete', coexistence_pending: 'Setup incomplete', coexistence_subscribed: 'Connected to Meta · messaging setup incomplete', coexistence_subscription_unknown: 'Setup needs attention', subscribing: 'Setting up', registering: 'Setting up', registered: devEnabled ? 'Registered · test mode' : 'Registered · messaging setup incomplete', subscription_unknown: 'Setup needs attention', registration_unknown: 'Setup needs attention' };
+  async function setupBusinessApp() {
+    setBusy(true); setError('');
+    try { await request('POST', `/meta/connections/${encodeURIComponent(sender.id)}/coexistence-subscribe`); onUpdated(); }
+    catch (err) { setError(err.message); onUpdated(); }
+    finally { setBusy(false); }
+  }
+  async function register(event) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await request('POST', `/meta/connections/${encodeURIComponent(sender.id)}/register`, { pin: pinRetired ? '000000' : pin });
+      setPin(''); setPinRetired(false); setOpen(false); onUpdated();
+    } catch (err) { setError(err.message); onUpdated(); }
+    finally { setBusy(false); }
+  }
+  async function remove() {
+    setBusy(true); setError('');
+    try {
+      await request('DELETE', `/meta/connections/${encodeURIComponent(sender.id)}`);
+      onRemoved(sender.id);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  return <article className="sender-card meta-number-card"><SenderAvatar sender={{ label: 'Meta' }}/><div className="sender-card-info"><div className="sender-card-title"><strong>{sender.phone || 'Number unavailable'}</strong><span className="sender-status">{states[sender.state] || 'Setup needs attention'}</span></div><p>{sender.account_label || 'WhatsApp account'}</p>
+    <div className="meta-number-actions">
+    {sender.state === 'authorized' && canManage && !open && <button className="secondary-button" onClick={() => setOpen(true)}>Finish setup</button>}
+    {sender.state === 'coexistence_pending' && canManage && <button className="secondary-button" disabled={busy} onClick={setupBusinessApp}>{busy ? 'Setting up…' : 'Continue setup'}</button>}
+    {canManage && devEnabled && ['authorized', 'registered', 'registration_unknown', 'manual_pending'].includes(sender.state) && !showTest && <button className="secondary-button" type="button" onClick={() => setShowTest(true)}>Send test message</button>}
+    {canManage && !confirmRemove && <button className="text-button" type="button" disabled={busy || sendingTest || ['subscribing', 'registering'].includes(sender.state)} onClick={() => setConfirmRemove(true)}>Remove from workspace</button>}
+    </div>
+    {sender.state === 'coexistence_subscribed' && <p>Message and contact synchronization is not available yet.</p>}
+    {showTest && !confirmRemove && <MetaTestMessage sender={sender} request={request} onClose={() => setShowTest(false)} onSendingChange={setSendingTest}/>}
+    {sender.state === 'authorized' && open && <form className="meta-registration" onSubmit={register}><strong>Finish setting up this number</strong><p>Check your number in <a href="https://business.facebook.com/wa/manage/" target="_blank" rel="noopener noreferrer">WhatsApp Manager ↗</a>. Open its settings and look for “Two-step verification.”</p><p>If you see that setting, use your six-digit PIN. Forgot it? Choose “Change PIN” there to set a new one. If your number has no PIN yet, choose one and keep it safe.</p><label className="meta-pin-choice"><input type="checkbox" checked={pinRetired} onChange={event => { setPinRetired(event.target.checked); setPin(''); }}/> Meta no longer shows “Two-step verification” for this number</label>{pinRetired ? <p>Meta has retired the PIN for eligible numbers. You won’t need to remember one for this step.</p> : <label>Six-digit PIN<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" maxLength="6" required value={pin} onChange={event => setPin(event.target.value)}/></label>}<div className="heading-actions"><button className="primary-button" disabled={busy || (!pinRetired && !/^[0-9]{6}$/.test(pin))}>Finish setup</button><button className="secondary-button" type="button" disabled={busy} onClick={() => { setPin(''); setPinRetired(false); setOpen(false); }}>Cancel</button></div></form>}
+    {canManage && confirmRemove && <div role="group" aria-label="Confirm removal"><p>Remove this number and its saved authorization from this workspace? Connections in other workspaces remain. This does not delete the number, revoke access in Meta, or cancel messages already being sent.</p><div className="heading-actions"><button className="secondary-button" type="button" disabled={busy} onClick={remove}>{busy ? 'Removing…' : 'Confirm removal'}</button><button className="text-button" type="button" disabled={busy} onClick={() => setConfirmRemove(false)}>Cancel</button></div></div>}
+    {error && <p role="alert">{error}</p>}
+  </div></article>;
+}
+
+export function Accounts({ items, status, capabilities, retry, request, canManage, activateTestHost }) {
   const [preview, setPreview] = useState(false);
+  const [devSettings, setDevSettings] = useState(false);
+  const [devEnabled, setDevEnabled] = useState(false);
+  const [metaItems, setMetaItems] = useState([]);
+  const [metaError, setMetaError] = useState('');
+  const [metaLoading, setMetaLoading] = useState(true);
+  const [metaRevision, setMetaRevision] = useState(0);
+  useEffect(() => {
+    if (!canManage) { setDevEnabled(false); return; }
+    const controller = new AbortController();
+    request('GET', '/meta/test-messages-enabled', null, controller.signal).then(data => setDevEnabled(data.enabled)).catch(() => setDevEnabled(false));
+    return () => controller.abort();
+  }, [request, canManage]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setMetaLoading(true);
+    request('GET', '/meta/connections', null, controller.signal)
+      .then(rows => { setMetaItems(rows); setMetaError(''); setMetaLoading(false); })
+      .catch(error => { if (error.name !== 'AbortError') { setMetaError(error.message); setMetaLoading(false); } });
+    return () => controller.abort();
+  }, [request, metaRevision]);
   return <>
-    <div className="page-heading"><div><p className="eyebrow">WHATSAPP BUSINESS</p><h1>WhatsApp accounts</h1><p className="page-description">Connect and manage the numbers your business uses to message customers.</p></div><button className="primary-button" onClick={() => setPreview(true)}><Plus size={16}/> Add number</button></div>
-    <div className="accounts-intro"><span className="accounts-intro-icon"><Smartphone size={19}/></span><div><strong>All your WhatsApp numbers, in one place</strong><p>See the sender name, number and connection status for this workspace.</p></div></div>
-    <div className="accounts-heading"><div><h2>Your numbers</h2><p>Choose a connected sender when preparing a campaign.</p></div></div>
-    {status ? <div role="status" className="state-panel">{status}{!status.includes('Loading') && <button className="text-button" onClick={retry}>Try again</button>}</div> : items.length ? <div className="sender-list">{items.map(sender => <article className="sender-card" key={sender.id}><SenderAvatar sender={sender}/><div className="sender-card-info"><div className="sender-card-title"><strong>{sender.label || sender.name || 'WhatsApp account'}</strong><span className={`sender-status ${sender.state === 'connected' && capabilities?.account_connection && capabilities.account_connection !== 'simulated' ? 'connected' : ''}`}>{sender.state === 'connected' ? !capabilities?.account_connection ? 'Connection type unavailable' : capabilities.account_connection === 'simulated' ? 'Simulated connection' : 'Connected' : (sender.state || 'Status unavailable').replaceAll('_', ' ')}</span></div><p>{sender.phone || 'Number unavailable'}</p></div></article>)}</div> : <div className="accounts-empty"><span className="accounts-empty-icon"><Smartphone size={22}/></span><strong>No WhatsApp numbers yet</strong><p>Connect a number to manage your WhatsApp messages in Studio.</p><button className="secondary-button" onClick={() => setPreview(true)}>Add your first number</button></div>}
+    <div className="page-heading"><div><p className="eyebrow">WHATSAPP BUSINESS</p><h1>WhatsApp accounts</h1><p className="page-description">Connect and manage the numbers your business uses to message customers.</p></div><div className="heading-actions">{canManage && <button className="secondary-button" onClick={() => setDevSettings(true)}>Development settings</button>}<button className="primary-button" onClick={() => setPreview(true)}><Plus size={16}/> Add number</button></div></div>
+    <div className="accounts-heading"><div><p className="accounts-kicker">YOUR WORKSPACE</p><h2>Your numbers</h2><p>Manage the WhatsApp numbers associated with this workspace.</p></div>{!status && !metaError && !metaLoading && <span className="accounts-count">{metaItems.length + items.length} {metaItems.length + items.length === 1 ? 'number' : 'numbers'}</span>}</div>
+    {metaError && <div role="alert" className="state-panel">Could not refresh WhatsApp numbers: {metaError} <button className="text-button" onClick={() => setMetaRevision(value => value + 1)}>Try again</button></div>}
+    {metaItems.length > 0 && <div className="sender-list">{metaItems.map(sender => <MetaNumber key={sender.id} sender={sender} request={request} canManage={canManage} devEnabled={devEnabled} onUpdated={() => setMetaRevision(value => value + 1)} onRemoved={id => { setMetaItems(rows => rows.filter(row => row.id !== id)); setMetaRevision(value => value + 1); }}/>)}</div>}
+    {status ? <div role="status" className="state-panel">{status}{!status.includes('Loading') && <button className="text-button" onClick={retry}>Try again</button>}</div> : items.length ? <div className="sender-list">{items.map(sender => <article className="sender-card" key={sender.id}><SenderAvatar sender={sender}/><div className="sender-card-info"><div className="sender-card-title"><strong>{sender.label || sender.name || 'WhatsApp account'}</strong><span className={`sender-status ${sender.state === 'connected' && capabilities?.account_connection && capabilities.account_connection !== 'simulated' ? 'connected' : ''}`}>{sender.state === 'connected' ? !capabilities?.account_connection ? 'Connection type unavailable' : capabilities.account_connection === 'simulated' ? 'Simulated connection' : 'Connected' : (sender.state || 'Status unavailable').replaceAll('_', ' ')}</span></div><p>{sender.phone || 'Number unavailable'}</p></div></article>)}</div> : metaItems.length || metaError || metaLoading ? null : <div className="accounts-empty"><span className="accounts-empty-icon"><Smartphone size={22}/></span><strong>No WhatsApp numbers yet</strong><p>Connect a number to manage your WhatsApp messages in Studio.</p><button className="secondary-button" onClick={() => setPreview(true)}>Add your first number</button></div>}
     <div className="accounts-help"><CircleHelp size={20}/><div><strong>Not sure which option to choose?</strong><p>Explore the available setup paths before connecting a number.</p></div><button className="text-button" onClick={() => setPreview(true)}>Explore options →</button></div>
-    {preview && <ConnectionPreview onClose={() => setPreview(false)}/>}
+    {devSettings && <MetaDevSettings request={request} activateTestHost={activateTestHost} onClose={() => setDevSettings(false)}/>}
+    {preview && <ConnectionPreview onClose={() => setPreview(false)} request={request} canManage={canManage} onSaved={() => setMetaRevision(value => value + 1)}/>}
   </>;
 }
